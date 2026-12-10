@@ -1,0 +1,10 @@
+{
+  "name": "leetcode-intelligence",
+  "version": "3.0.0",
+  "description": "Adaptive LeetCode and DSA coaching mentor with learner pattern/style memory, multimodal visual explanations (notepad, flowcharts, tables, DS diagrams, SVG/HTML visuals), verified YouTube intuition, and fastest/lowest-memory language built-ins without giving full solution code.",
+  "author": {
+    "name": "LeetCode Intelligence"
+  },
+  "license": "MIT",
+  "skills": "./skills/"
+}

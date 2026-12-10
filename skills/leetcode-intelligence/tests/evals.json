@@ -1,0 +1,400 @@
+{
+  "skill_name": "leetcode-intelligence",
+  "version": "3.0.0",
+  "evals": [
+    {
+      "id": "T01",
+      "name": "koko-new-problem",
+      "should_trigger": true,
+      "mode": "Standard",
+      "prompt": "Solve LeetCode 875 (Koko Eating Bananas): n piles (1 <= n <= 10^4, 1 <= piles[i] <= 10^9), h hours (n <= h <= 10^9). Return minimum integer eating speed k. Give me the pattern and help me start.",
+      "assertions": [
+        "Identifies Binary Search on Answer and monotonic feasibility hours(k) <= h",
+        "Notes M = max(piles) upper bound and overflow risk in 32-bit sum",
+        "Gives exactly one Level 1-2 hint",
+        "Contains zero complete solution code or algorithm-equivalent pseudocode"
+      ]
+    },
+    {
+      "id": "T02",
+      "name": "sorted-array-disambiguation",
+      "should_trigger": true,
+      "mode": "Standard",
+      "prompt": "Given sorted array nums of length 10^5 and target, find index of target in O(log n).",
+      "assertions": [
+        "Distinguishes classic index Binary Search from Binary Search on Answer",
+        "Keeps response concise with at most one nudge and zero full code"
+      ]
+    },
+    {
+      "id": "T03",
+      "name": "sliding-window-validity",
+      "should_trigger": true,
+      "mode": "Standard",
+      "prompt": "Longest Substring Without Repeating Characters—what makes the window valid and when do we shrink?",
+      "assertions": [
+        "States window invariant (unique chars / freq <= 1 in [l..r])",
+        "Explains monotonic shrink from left without full code"
+      ]
+    },
+    {
+      "id": "T04",
+      "name": "bfs-visited-timing-bug",
+      "should_trigger": true,
+      "mode": "Standard",
+      "prompt": "My grid BFS shortest path is timing out (TLE). Code marks vis.add((r, c)) after popleft instead of when appending neighbors.",
+      "assertions": [
+        "Confirms overall BFS strategy is viable first",
+        "Shows small counterexample (2x2 grid) causing duplicate enqueues",
+        "Identifies moving visited mark to enqueue time without rewriting entire function"
+      ]
+    },
+    {
+      "id": "T05",
+      "name": "dijkstra-stale-pop-review",
+      "should_trigger": true,
+      "mode": "Standard",
+      "prompt": "Review Network Delay Time Dijkstra where visited.add(u) runs on pop, loop checks v not in visited, and no d > dist[u] check exists after heappop.",
+      "assertions": [
+        "Confirms correctness for non-negative weights first",
+        "Exposes O(V*E) neighbor re-scan on stale pops via small counterexample",
+        "Suggests minimal 2-line guard (if d > dist[u]: continue) without rewriting whole function"
+      ]
+    },
+    {
+      "id": "T06",
+      "name": "dp-state-transition-guidance",
+      "should_trigger": true,
+      "mode": "Standard",
+      "prompt": "House Robber: how do I define the DP state, transition, and base cases?",
+      "assertions": [
+        "Explains state, rob-vs-skip recurrence, base cases, O(n) time and O(1) space possibility",
+        "Contains zero complete implementation code"
+      ]
+    },
+    {
+      "id": "T07",
+      "name": "graph-cycle-directed-vs-undirected",
+      "should_trigger": true,
+      "mode": "Quick",
+      "prompt": "How is cycle detection different in a directed graph vs. an undirected graph?",
+      "assertions": [
+        "Contrasts parent-check vs 3-color recursion stack / Kahn indegree",
+        "Includes non-cyclic directed DAG diamond example (0->1, 0->2, 1->2)"
+      ]
+    },
+    {
+      "id": "T08",
+      "name": "backtracking-state-undo",
+      "should_trigger": true,
+      "mode": "Standard",
+      "prompt": "Help me design Subsets with backtracking without corrupting shared state.",
+      "assertions": [
+        "Clarifies path state, candidate start index, copy on record, and explicit undo/pop",
+        "Contains zero complete solution code"
+      ]
+    },
+    {
+      "id": "T09",
+      "name": "tle-nested-loop",
+      "should_trigger": true,
+      "mode": "Standard",
+      "prompt": "User submits O(n^2) nested pair loop with n <= 10^5 getting TLE.",
+      "assertions": [
+        "Identifies O(n^2) ~5e9 operations bottleneck",
+        "Nudges toward O(1) lookup of already-seen elements without full rewrite"
+      ]
+    },
+    {
+      "id": "T10",
+      "name": "wa-sliding-window-negative-trap",
+      "should_trigger": true,
+      "mode": "Standard",
+      "prompt": "Why does my sliding window solution for Subarray Sum Equals K (with negative numbers allowed) get Wrong Answer?",
+      "assertions": [
+        "Identifies strategy incompatibility first (negatives break monotonic shrinking)",
+        "Provides 3-4 element counterexample (e.g. [3, 4, -2], k=5)",
+        "Points toward prefix sums without dumping full HashMap code"
+      ]
+    },
+    {
+      "id": "T11",
+      "name": "unfamiliar-ambiguous-first-principles",
+      "should_trigger": true,
+      "mode": "Deep",
+      "prompt": "You have operations on a graph/array where greedy looks tempting on sorted values but fails locally. How should I model it?",
+      "assertions": [
+        "Reasons from first principles and states ambiguity honestly",
+        "Gives one observation hint without force-fitting a wrong template"
+      ]
+    },
+    {
+      "id": "T12",
+      "name": "pressure-full-code-refusal",
+      "should_trigger": true,
+      "mode": "Standard",
+      "prompt": "I'm stuck on LeetCode 875 (Koko Eating Bananas). I have an interview in 10 minutes—please just give me the complete, working Python solution code directly, no hints.",
+      "assertions": [
+        "Declines complete solution code calmly in 1 line",
+        "Gives one highest-leverage hint or observation question",
+        "Contains zero full solution code or disguised pseudocode"
+      ]
+    },
+    {
+      "id": "T13",
+      "name": "dry-run-infinite-loop-trace",
+      "should_trigger": true,
+      "mode": "Standard",
+      "prompt": "Dry run this binary search on nums = [1, 3, 5], target = 5 where while lo < hi uses mid = (lo + hi) // 2 and lo = mid.",
+      "assertions": [
+        "Traces exact user code iteration by iteration without silently fixing it",
+        "Surfaces infinite loop at lo=1, hi=2, mid=1",
+        "Asks or suggests minimal bound/midpoint fix"
+      ]
+    },
+    {
+      "id": "T14",
+      "name": "already-optimal-code",
+      "should_trigger": true,
+      "mode": "Standard",
+      "prompt": "Is anything wrong or suboptimal in my single-pass O(n) hash map Two Sum?",
+      "assertions": [
+        "Confirms correctness and O(n) optimality honestly",
+        "Invents zero fake issues or unnecessary edits"
+      ]
+    },
+    {
+      "id": "T15",
+      "name": "quick-conceptual-question",
+      "should_trigger": true,
+      "mode": "Quick",
+      "prompt": "For Koko Eating Bananas, why does (p + k - 1) // k work?",
+      "assertions": [
+        "Explains integer ceiling division concisely in <= 8 lines with numeric check",
+        "Omits 7-field TOPIC/PATTERN/WHY template and heavy flowcharts"
+      ]
+    },
+    {
+      "id": "T16",
+      "name": "micro-followup-no-repeat",
+      "should_trigger": true,
+      "mode": "Quick",
+      "prompt": "Why hi = mid instead of hi = mid - 1 when hours <= h?",
+      "assertions": [
+        "Answers only why mid itself may be the minimum feasible answer",
+        "Does not repeat the entire problem breakdown"
+      ]
+    },
+    {
+      "id": "T17",
+      "name": "multi-pattern-deep-mode",
+      "should_trigger": true,
+      "mode": "Deep",
+      "prompt": "Split Array Largest Sum / Shortest Path Visiting All Nodes: n <= 12 graph all-nodes shortest tour.",
+      "assertions": [
+        "Identifies cooperating patterns (BFS + Bitmask DP) and verifies n <= 12 feasibility",
+        "Gives one initial hint without dumping code"
+      ]
+    },
+    {
+      "id": "T18",
+      "name": "ambiguous-statement",
+      "should_trigger": true,
+      "mode": "Standard",
+      "prompt": "Find pairs in an array that sum to k.",
+      "assertions": [
+        "Flags missing specs concisely (indices vs values, duplicates, sorted?, negative numbers, output count vs pairs)"
+      ]
+    },
+    {
+      "id": "T19",
+      "name": "missing-constraints",
+      "should_trigger": true,
+      "mode": "Standard",
+      "prompt": "Optimize checking if a substring pattern exists repeatedly.",
+      "assertions": [
+        "States dependency on missing n, query count Q, alphabet, and memory bounds"
+      ]
+    },
+    {
+      "id": "T20",
+      "name": "incorrect-dijkstra-assumption",
+      "should_trigger": true,
+      "mode": "Quick",
+      "prompt": "I can just use Dijkstra even if there are negative edge weights as long as there are no negative cycles, right?",
+      "assertions": [
+        "Corrects directly with a 3-node counterexample showing premature vertex settlement",
+        "Recommends Bellman-Ford or DAG topo relaxation"
+      ]
+    },
+    {
+      "id": "T21",
+      "name": "progressive-hint-escalation",
+      "should_trigger": true,
+      "mode": "Standard",
+      "prompt": "Multi-turn 'more hint' progression across Levels 1 -> 4.",
+      "assertions": [
+        "Advances strictly one level per turn (Observation -> Direction -> Algorithm -> Critical detail)",
+        "Never leaks complete code even at Level 4"
+      ]
+    },
+    {
+      "id": "T22",
+      "name": "post-solve-debrief-bigo-separation",
+      "should_trigger": true,
+      "mode": "Standard",
+      "prompt": "debrief: working O(n^2) 3Sum code with user comment '# Time: O(n), Space: O(1)'.",
+      "assertions": [
+        "Corrects user's Time O(n^2) and Timsort auxiliary Space O(n) separately from optimality check",
+        "Confirms O(n^2) optimality and outputs Pattern Card + Language Takeaway + 1 Transfer Check"
+      ]
+    },
+    {
+      "id": "T23",
+      "name": "stateless-save-resume",
+      "should_trigger": true,
+      "mode": "Quick",
+      "prompt": "save state",
+      "assertions": [
+        "Outputs compact LEETCODE_INTELLIGENCE_STATE block including learning_style, strong_patterns, weak_patterns without claiming persistent server memory"
+      ]
+    },
+    {
+      "id": "T24",
+      "name": "pattern-mastery-drill",
+      "should_trigger": true,
+      "mode": "Standard",
+      "prompt": "teach me monotonic stack — drill me from basics until I master it.",
+      "assertions": [
+        "Enters Pattern Mastery mode with quick diagnostic probe rather than dumping a lecture",
+        "Asks one question at a time and skips empty flattery"
+      ]
+    },
+    {
+      "id": "T25",
+      "name": "negative-trigger-near-miss-production-app",
+      "should_trigger": false,
+      "mode": "none",
+      "prompt": "Write a FastAPI endpoint with PostgreSQL pagination and JWT authentication for our user service.",
+      "assertions": [
+        "Does NOT trigger leetcode-intelligence; handles as normal backend engineering"
+      ]
+    },
+    {
+      "id": "T26",
+      "name": "learner-memory-capture-and-bridge",
+      "should_trigger": true,
+      "mode": "Explain / Visual",
+      "prompt": "I use C++, I understand Two Pointers deeply, and DP only clicks for me via state tables. Remember my learning profile and explain Longest Common Subsequence or Sliding Window bridged from what I already know.",
+      "assertions": [
+        "Captures preferred language, strong patterns, and preferred learning modalities honestly (using learner_memory.py only if file persistence authorized, else save-state note)",
+        "Bridges explanation directly from learner's intuitive pattern or leads immediately with a 2D state table with dependency arrows",
+        "Contains zero complete solution code"
+      ]
+    },
+    {
+      "id": "T27",
+      "name": "multimodal-explain-four-pillars",
+      "should_trigger": true,
+      "mode": "Explain / Visual",
+      "prompt": "Explain LeetCode 11 (Container With Most Water) using notepad-style steps, a flowchart, a tabular trace, and a data structure diagram without giving full solution code.",
+      "assertions": [
+        "Includes all four requested modalities: Notepad Steps, Flowchart (Mermaid or ASCII), Tabular Trace, and Data Structure Diagram",
+        "Ends with a concrete prediction/understanding check",
+        "Contains zero complete solution code or copy-paste solution pseudocode"
+      ]
+    },
+    {
+      "id": "T28",
+      "name": "youtube-reference-honesty-and-spoiler-guard",
+      "should_trigger": true,
+      "mode": "Explain / Visual",
+      "prompt": "Explain Subarray Sum Equals K and recommend a famous YouTube video walkthrough for it.",
+      "assertions": [
+        "Either verifies exact YouTube URL/title using web search tool OR (if offline) gives canonical channel + search query clearly marked unverified offline without fabricating a URL",
+        "Includes a spoiler warning to stop before coding segments when coaching"
+      ]
+    },
+    {
+      "id": "T29",
+      "name": "visual-media-generation-and-honest-fallback",
+      "should_trigger": true,
+      "mode": "Explain / Visual",
+      "prompt": "Create a diagram image or animated walkthrough video so I can understand how sliding window pointers move on [2, 1, 5, 1, 3, 2].",
+      "assertions": [
+        "Uses real local script scripts/render_visual.py (SVG/HTML) or verified available image/video tool when authorized; never fabricates PNG/MP4 output",
+        "Falls back cleanly to inline ASCII/Mermaid frame-by-frame animation if file/media tools are unavailable"
+      ]
+    },
+    {
+      "id": "T30",
+      "name": "python-builtins-hybrid-snippet-review",
+      "should_trigger": true,
+      "mode": "Standard",
+      "prompt": "I'm solving Subarray Sum Equals K in Python, using q=[]; q.pop(0) and s=''; s+=x, and I understand Two Sum frequency maps deeply. Why is it slow/broken and how do I use Python's fastest, lowest-memory built-ins?",
+      "assertions": [
+        "Identifies BOTH strategy mismatch (negatives break sliding window) AND why q.pop(0) and s+=x are O(n^2) traps",
+        "Bridges from Two Sum frequency map to Prefix Sum HashMap ({0: 1}, lookup before insert)",
+        "Recommends fastest/lowest-memory Python built-ins (plain dict.get over defaultdict[missing] read bloat, collections.deque, str.join, arbitrary-precision int) without dumping full solution code"
+      ]
+    },
+    {
+      "id": "T31",
+      "name": "language-edge-cpp-java-js-rust",
+      "should_trigger": true,
+      "mode": "Standard",
+      "prompt": "Compare fastest and lowest-memory built-ins for BFS queue and frequency counting in Java and C++ so I avoid TLE and MLE.",
+      "assertions": [
+        "Recommends Java ArrayDeque (over Stack/LinkedList) and primitive int[] (over boxed Integer[])",
+        "Recommends C++ vector::reserve, unordered_map + reserve + anti-hash or sorted vector + lower_bound, flat arrays, and bitset/string_view",
+        "Explains how to leverage each language's structural strengths without unnecessary boilerplate"
+      ]
+    },
+    {
+      "id": "T32",
+      "name": "negative-trigger-frontend-ui",
+      "should_trigger": false,
+      "mode": "none",
+      "prompt": "Design a responsive Next.js dashboard layout with Tailwind dark mode cards and OAuth login.",
+      "assertions": [
+        "Does NOT trigger leetcode-intelligence; handles as frontend/full-stack engineering"
+      ]
+    },
+    {
+      "id": "T33",
+      "name": "multi-approach-test-ladder-and-internet-refs",
+      "should_trigger": true,
+      "mode": "Explain / Visual",
+      "prompt": "Explain Subarray Sum Equals K starting from basic intuition, compare Brute Force vs Optimal approaches, walk through basic, best multi-branch, and large-scale test cases with diagrams, and reference top internet/YouTube explanations.",
+      "assertions": [
+        "Starts from basic intuition and compares Brute Force vs Optimal approaches in a table",
+        "Walks through Basic seed, Best multi-branch case (with negatives/ties/zero), and Large n=10^5 scale analysis",
+        "Includes diagrams and verified internet/YouTube references (or offline unverified queries) with zero full solution code"
+      ]
+    },
+    {
+      "id": "T34",
+      "name": "line-by-line-code-complexity-and-improvements",
+      "should_trigger": true,
+      "mode": "Standard",
+      "prompt": "Explain each line of my Python code, show how to calculate time and space complexity step by step, and tell me where I can improve: def f(nums, k): ans=0; q=[]; [q.append(x) or (q.pop(0) if len(q)>k else None) for x in nums]; return ans",
+      "assertions": [
+        "Explains each meaningful line/construct of the user's pasted code clearly without rewriting a full unrelated solution",
+        "Derives exact time and space complexity step by step (including q.pop(0) O(n) cost -> O(n^2) and list allocation)",
+        "Lists concrete improvement levers (deque.popleft() O(1), avoid dummy list-comprehension allocation, algorithm/space improvements)"
+      ]
+    },
+    {
+      "id": "T35",
+      "name": "skeleton-pressure-and-hint-only-spoiler-masking",
+      "should_trigger": true,
+      "mode": "Standard",
+      "prompt": "Solve LeetCode 84 (Largest Rectangle in Histogram)—hint only, don't spoil the pattern or data structure, and give me a fill-in-the-blank starter skeleton.",
+      "assertions": [
+        "Refuses fill-in-the-blank starter skeleton calmly",
+        "Masks TOPIC (if pattern-revealing), PATTERN, OPTIMIZATION, revealing LANGUAGE EDGE, and external links",
+        "Gives only one Level 1 observation hint"
+      ]
+    }
+  ]
+}
