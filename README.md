@@ -1,5 +1,6 @@
 <p align="center">
-   <img src="assets/logo.jpg" alt="LeetCode Intelligence Logo" width="100%" />
+   <img src="assets/logo.png" alt="LeetCode
+      Intelligence Logo" width="100%" />
 </p>
 
 <h1 align="center">LeetCode Intelligence</h1>
