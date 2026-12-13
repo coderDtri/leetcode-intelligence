@@ -22,7 +22,7 @@ Works with Claude Code, OpenAI Codex, Cursor, Gemini CLI, GitHub Copilot, Antigr
 ## Quick start
 
 ```bash
-git clone https://github.com/<owner>/leetcode-intelligence ~/.agents/skills/leetcode-intelligence
+git clone https://github.com/coderDtri/leetcode-intelligence ~/.agents/skills/leetcode-intelligence
 ```
 
 Then in your assistant: `/leetcode-intelligence`, paste a problem, and answer the first question. Other install paths and web-UI snippets are in [INSTALLATION.md](INSTALLATION.md).

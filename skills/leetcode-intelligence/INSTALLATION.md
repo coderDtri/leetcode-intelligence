@@ -13,7 +13,7 @@ Place or symlink the folder in your universal skills directory:
 Clone straight into the skills directory (the folder name must stay `leetcode-intelligence`):
 
 ```bash
-git clone https://github.com/<owner>/leetcode-intelligence ~/.agents/skills/leetcode-intelligence
+git clone https://github.com/coderDtri/leetcode-intelligence ~/.agents/skills/leetcode-intelligence
 ```
 
 Or download `leetcode-intelligence-skill-<version>.zip` from the Releases page and unzip it into the same place.
@@ -21,7 +21,7 @@ Or download `leetcode-intelligence-skill-<version>.zip` from the Releases page a
 Once published to a Git repository, anyone can also install via:
 
 ```bash
-npx skills add <owner/repo> --skill leetcode-intelligence -g -y
+npx skills add coderDtri/leetcode-intelligence --skill leetcode-intelligence -g -y
 ```
 
 ### How to Invoke by Tool
