@@ -73,6 +73,7 @@ class CommandProvider(Provider):
 
     def complete(self, system: str, messages: list[dict[str, str]]) -> str:
         convo = "\n\n".join(f"{m['role'].upper()}: {m['content']}" for m in messages)
+        env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
         res = subprocess.run(
             self.cmd_parts,
             shell=False,
@@ -81,6 +82,7 @@ class CommandProvider(Provider):
             text=True,
             encoding="utf-8",
             errors="replace",
+            env=env,
             timeout=300,
         )
         if res.returncode != 0:

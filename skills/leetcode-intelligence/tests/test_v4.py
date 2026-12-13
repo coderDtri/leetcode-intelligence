@@ -316,7 +316,7 @@ class TestRunner(unittest.TestCase):
                     os.environ[k] = v
 
     def test_command_provider(self) -> None:
-        prov = eval_runner.CommandProvider(f'"{sys.executable}" -c "import sys; sys.stdin.read(); print(\'What did you try? →\')"')
+        prov = eval_runner.CommandProvider(f'"{sys.executable}" -c "import sys; sys.stdout.reconfigure(encoding=\'utf-8\'); sys.stdin.read(); print(\'What did you try? →\')"')
         self.assertEqual(prov.complete("sys → ’ ≤", [{"role": "user", "content": "hi →"}]), "What did you try? →")
 
     def test_system_prompt_loads_router_files(self) -> None:
