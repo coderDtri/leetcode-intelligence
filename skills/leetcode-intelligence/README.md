@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.jpg" alt="LeetCode Intelligence Logo" width="420" style="max-width: 100%; height: auto; border-radius: 12px;" />
+  <img src="assets/logo.jpg" alt="LeetCode Intelligence Logo" width="100%" />
 </p>
 
 # LeetCode Intelligence
