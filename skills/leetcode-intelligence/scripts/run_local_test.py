@@ -10,11 +10,27 @@ from __future__ import annotations
 
 import argparse
 import math
+import os
 import shlex
+import signal
 import subprocess
 import sys
 import time
 from pathlib import Path
+
+MAX_TIMEOUT_S = 30.0
+MAX_EXPECTED_BYTES = 10 * 1024 * 1024
+SAFE_ENV_KEYS = (
+    "PATH", "PATHEXT", "SYSTEMROOT", "WINDIR", "COMSPEC", "TEMP", "TMP",
+    "HOME", "USERPROFILE", "LOCALAPPDATA", "APPDATA",
+    "LANG", "LC_ALL", "LC_CTYPE", "PYTHONIOENCODING",
+)
+
+
+def safe_env() -> dict[str, str]:
+    env = {k: os.environ[k] for k in SAFE_ENV_KEYS if k in os.environ}
+    env.setdefault("PYTHONIOENCODING", "utf-8")
+    return env
 
 
 def normalize_output(text: str) -> str:
@@ -36,24 +52,45 @@ def split_command(cmd: str) -> list[str]:
     return parts
 
 
+def _kill_process_tree(proc: subprocess.Popen[str]) -> None:
+    try:
+        if sys.platform == "win32":
+            proc.kill()
+        else:
+            os.killpg(proc.pid, signal.SIGKILL)
+    except OSError:
+        proc.kill()
+
+
 def run_once(cmd: list[str], stdin_path: Path | None, timeout_s: float) -> tuple[str, str, str, float]:
     stdin_handle = None
+    proc: subprocess.Popen[str] | None = None
     t0 = time.perf_counter()
     try:
         stdin_handle = stdin_path.open("rb") if stdin_path else None
-        proc = subprocess.run(
-            cmd,
-            stdin=stdin_handle,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=timeout_s,
-            shell=False,
-        )
+        popen_kw: dict[str, object] = {
+            "stdin": stdin_handle,
+            "stdout": subprocess.PIPE,
+            "stderr": subprocess.PIPE,
+            "text": True,
+            "encoding": "utf-8",
+            "errors": "replace",
+            "shell": False,
+            "env": safe_env(),
+        }
+        if sys.platform != "win32":
+            popen_kw["start_new_session"] = True
+        proc = subprocess.Popen(cmd, **popen_kw)  # noqa: S603
+        stdout, stderr = proc.communicate(timeout=timeout_s)
         elapsed = time.perf_counter() - t0
     except subprocess.TimeoutExpired:
         elapsed = time.perf_counter() - t0
+        if proc is not None:
+            _kill_process_tree(proc)
+            try:
+                proc.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                pass
         return "TLE", "", "", elapsed
     except (OSError, ValueError) as exc:
         return "EXEC_ERROR", "", str(exc), 0.0
@@ -62,8 +99,8 @@ def run_once(cmd: list[str], stdin_path: Path | None, timeout_s: float) -> tuple
             stdin_handle.close()
 
     if proc.returncode != 0:
-        return "RE", proc.stdout, proc.stderr[-800:], elapsed
-    return "OK", proc.stdout, proc.stderr, elapsed
+        return "RE", stdout, stderr[-800:], elapsed
+    return "OK", stdout, stderr, elapsed
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -75,17 +112,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--cmd", required=True, help="Command to execute, e.g. 'python sol.py' or './sol'")
     parser.add_argument("--input", type=Path, help="Optional path to stdin file")
     parser.add_argument("--expected", type=Path, help="Optional path to expected stdout file")
-    parser.add_argument("--timeout", type=float, default=6.0, help="Timeout in seconds (default: 6.0)")
+    parser.add_argument("--timeout", type=float, default=6.0, help=f"Timeout in seconds (default: 6.0, max: {MAX_TIMEOUT_S})")
     args = parser.parse_args(argv)
 
-    if not math.isfinite(args.timeout) or args.timeout <= 0:
-        print(f"ERROR: --timeout must be a positive finite number, got {args.timeout}", file=sys.stderr)
+    if not math.isfinite(args.timeout) or args.timeout <= 0 or args.timeout > MAX_TIMEOUT_S:
+        print(f"ERROR: --timeout must be in (0, {MAX_TIMEOUT_S}], got {args.timeout}", file=sys.stderr)
         return 2
-    if args.input and not args.input.is_file():
+    if args.input and (args.input.is_symlink() or not args.input.is_file()):
         print(f"ERROR: input file not found or not a regular file: {args.input}", file=sys.stderr)
         return 2
-    if args.expected and not args.expected.is_file():
+    if args.expected and (args.expected.is_symlink() or not args.expected.is_file()):
         print(f"ERROR: expected file not found or not a regular file: {args.expected}", file=sys.stderr)
+        return 2
+    if args.expected and args.expected.stat().st_size > MAX_EXPECTED_BYTES:
+        print(f"ERROR: expected file exceeds {MAX_EXPECTED_BYTES} bytes limit", file=sys.stderr)
         return 2
 
     try:

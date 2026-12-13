@@ -44,5 +44,5 @@ response = client.models.generate_content(
 ## Multi-Agent & Tool Notes
 
 - **Stateless API usage:** Maintain conversation history in `contents` or pass `save state` / `resume from:` blocks (including learner pattern memory & preferred learning styles) between requests.
-- **Orchestrated agents (ADK / Agent Platform):** Bind `SKILL.md` to the primary mentor agent; attach `references/*.md` as retrieval/reference tools when Explain/Deep modes are needed, enable search grounding if verified YouTube URLs are desired, and keep code execution disabled for untrusted problem snippets.
-- **Fallback:** If no subagents, search, or media-generation tools are configured, all Quick/Standard/Explain/Deep logic runs cleanly inside a single `generate_content` call using inline ASCII/Mermaid diagrams, tables, notepad steps, and channel search queries.
+- **Orchestrated agents (ADK / Agent Platform):** Bind `SKILL.md` to the primary mentor agent; attach `references/*.md` as retrieval/reference tools when `explain` or `orchestration` modes are needed, enable search grounding if verified YouTube URLs are desired, and keep code execution disabled for untrusted problem snippets.
+- **Fallback:** If no subagents, search, or media-generation tools are configured, all modes (`quick`, `coach`, `review`, `explain`, `drill`, `mock`, `integrity`) run cleanly inside a single `generate_content` call using inline ASCII/Mermaid diagrams, tables, notepad steps, and channel search queries.

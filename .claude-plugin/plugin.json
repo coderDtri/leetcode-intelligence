@@ -1,17 +1,20 @@
 {
   "name": "leetcode-intelligence",
-  "version": "3.0.0",
-  "description": "Adaptive LeetCode and DSA coaching mentor with learner pattern/style memory, multimodal visual explanations (notepad, flowcharts, tables, DS diagrams, SVG/HTML visuals), verified YouTube intuition, and fastest/lowest-memory language built-ins without giving full solution code.",
+  "version": "4.0.0",
+  "description": "Think-First LeetCode and DSA coach: graded hints with an attempt gate, reveal ladder, leak and contest guard, staged multimodal visuals, spaced review, and 151 verified practice problems—without ever handing over solution code.",
   "author": {
     "name": "LeetCode Intelligence"
   },
   "license": "MIT",
+  "skills": "./skills/",
   "keywords": [
     "leetcode",
     "dsa",
     "algorithms",
     "coding-interview",
     "socratic-tutor",
+    "think-first",
+    "spaced-repetition",
     "learner-memory",
     "visualization"
   ]

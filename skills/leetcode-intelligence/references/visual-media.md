@@ -2,7 +2,7 @@
 
 Load this guide whenever the learner asks to explain, walk through, or visualize a problem/pattern, compare approaches, trace test cases, or requests flowcharts, tables, notepad steps, data-structure diagrams, images, videos, or internet/YouTube references. (For step-by-step Time/Space complexity derivation and improvement levers, pair with `references/problem-analysis.md` §5.)
 
-**Anti-Spoiler Rule:** Multimodal explanations never print complete, copy-pasteable solution code. In **coaching / `"hint only"`** turns, scaffold Notepad Steps, Flowcharts, and Tables up to the learner's current decision point; in **Explain / Walkthrough / Debrief / Pattern Drill** turns, show the full conceptual progression, test ladder, and visual diagrams while keeping implementation code withheld.
+**Anti-Spoiler & Staged Explain Rule:** Never print complete, copy-pasteable solution code. For a specific unsolved problem, require an attempt or `reveal` before walking through the optimal algorithm (general pattern explanations stay direct). In **explain** Stage 1, deliver **one** format on the Best Teaching Case (<= 25 lines) + 1 prediction check, then offer `+approach`, `+flowchart`, `+diagram`, `+complexity`, `+builtins`, `+animation`, `+video`, `+all` on request.
 
 ## 1. The Five Inline Pedagogical Pillars
 

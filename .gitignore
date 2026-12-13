@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.coverage
+.leetcode-intelligence/
+skills/leetcode-intelligence/dist/*
+!skills/leetcode-intelligence/dist/.gitkeep
+skills/leetcode-intelligence/evals/results/*
+!skills/leetcode-intelligence/evals/results/.gitkeep

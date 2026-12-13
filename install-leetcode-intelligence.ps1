@@ -32,7 +32,9 @@ function Resolve-NormalizedPath {
                         if (-not [System.IO.Path]::IsPathRooted($resolvedTarget)) {
                             $resolvedTarget = Join-Path (Split-Path -Parent $full) $resolvedTarget
                         }
-                        return ([System.IO.Path]::GetFullPath($resolvedTarget)).TrimEnd('\', '/')
+                        $canonTarget = ([System.IO.Path]::GetFullPath($resolvedTarget)).TrimEnd('\', '/')
+                        if ($canonTarget -match '^[A-Za-z]:$') { $canonTarget += [System.IO.Path]::DirectorySeparatorChar }
+                        return $canonTarget
                     }
                 }
             }
@@ -48,13 +50,20 @@ function Copy-CleanSkillTree {
         [Parameter(Mandatory = $true)][string]$FromDir,
         [Parameter(Mandatory = $true)][string]$ToDir
     )
+    $skipDirs = @("__pycache__", ".git", ".github", ".leetcode-intelligence", ".build", "dist")
     $null = New-Item -ItemType Directory -Path $ToDir -Force
     foreach ($entry in Get-ChildItem -LiteralPath $FromDir -Force) {
-        if ($entry.Name -eq "__pycache__" -or $entry.Extension -eq ".pyc") {
+        if ($entry.Extension -eq ".pyc" -or $entry.Name -eq ".coverage") {
+            continue
+        }
+        if ($entry.PSIsContainer -and ($skipDirs -contains $entry.Name)) {
             continue
         }
         $destEntry = Join-Path $ToDir $entry.Name
         if ($entry.PSIsContainer) {
+            if ($entry.Name -eq "results" -and (Split-Path -Leaf $FromDir) -eq "evals") {
+                continue
+            }
             Copy-CleanSkillTree -FromDir $entry.FullName -ToDir $destEntry
         } else {
             Copy-Item -LiteralPath $entry.FullName -Destination $destEntry -Force
@@ -67,7 +76,7 @@ $tempExtractRoot = $null
 
 try {
     if ($explicitSource) {
-        if (-not (Test-Path -LiteralPath (Join-Path $SourceDir "SKILL.md"))) {
+        if (-not (Test-Path -LiteralPath (Join-Path $SourceDir "SKILL.md") -PathType Leaf)) {
             throw "Explicit -SourceDir '$SourceDir' does not contain SKILL.md."
         }
     } else {
@@ -79,11 +88,17 @@ try {
             $SourceDir = $homeSkill
         } else {
             $zipCandidates = @(
+                (Join-Path $PSScriptRoot "leetcode-intelligence-skill-4.0.0.zip"),
                 (Join-Path $PSScriptRoot "leetcode-intelligence-skill.zip"),
                 (Join-Path $PSScriptRoot "leetcode-intelligence.zip"),
                 (Join-Path $PSScriptRoot "leetcode-intelligence-plugin.zip")
             )
             $zipFound = $zipCandidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+            if (-not $zipFound) {
+                $zipFound = Get-ChildItem -LiteralPath $PSScriptRoot -Filter "leetcode-intelligence-skill-*.zip" -File -ErrorAction SilentlyContinue |
+                    Sort-Object LastWriteTime -Descending |
+                    Select-Object -First 1 -ExpandProperty FullName
+            }
             if (-not $zipFound) {
                 throw "Source skill not found and no 'leetcode-intelligence*.zip' found in '$PSScriptRoot'."
             }
@@ -111,10 +126,16 @@ try {
         "copilot" = (Join-Path $HOME ".copilot\skills\leetcode-intelligence")
     }
 
-    foreach ($t in $Targets) {
-        $key = $t.ToLowerInvariant().Trim()
+    $parsedTargets = @(
+        $Targets |
+            ForEach-Object { $_ -split "," } |
+            ForEach-Object { $_.Trim().ToLowerInvariant() } |
+            Where-Object { -not [string]::IsNullOrWhiteSpace($_) }
+    )
+
+    foreach ($key in $parsedTargets) {
         if (-not $targetMap.ContainsKey($key)) {
-            Write-Warning "Unknown target '$t'. Valid targets: $($targetMap.Keys -join ', ')"
+            Write-Warning "Unknown target '$key'. Valid targets: $($targetMap.Keys -join ', ')"
             continue
         }
         $dest = $targetMap[$key]

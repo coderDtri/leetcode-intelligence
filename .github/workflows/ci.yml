@@ -1,0 +1,65 @@
+name: CI
+on:
+  push:
+    branches: [main, master, v4-upgrade]
+  pull_request:
+  schedule:
+    - cron: "17 4 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.9", "3.12"]
+    defaults:
+      run:
+        working-directory: skills/leetcode-intelligence
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Validate skill (budgets, router, data, evals, versions, manifests)
+        run: python scripts/validate_skill.py
+      - name: Unit and integration tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+      - name: Offline eval pipeline (authored fixtures, no model)
+        run: python scripts/eval_runner.py --provider fixtures --no-write
+      - name: Check eval generator drift
+        run: |
+          python evals/build_cases.py
+          python evals/build_fixtures.py
+          git diff --exit-code evals/dev/cases.json evals/holdout/cases.json evals/fixtures/golden.json
+      - name: Build and verify packaged runtime zip
+        run: |
+          python scripts/build_dist.py
+          python -c "import zipfile, tempfile, subprocess, sys, pathlib; z=next(pathlib.Path('dist').glob('leetcode-intelligence-skill-*.zip')); d=tempfile.mkdtemp(); zipfile.ZipFile(z).extractall(d); root=pathlib.Path(d)/'leetcode-intelligence'; subprocess.run([sys.executable, str(root/'scripts/validate_skill.py'), '--runtime-only'], check=True); subprocess.run([sys.executable, str(root/'scripts/problem_map.py'), 'validate'], check=True)"
+
+  verify-data:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: skills/leetcode-intelligence
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/verify_problem_map.py

@@ -42,7 +42,7 @@ When the learner pastes code (or an excerpt they are studying) and asks to **exp
    ```text
    | Line(s) | What It Does | Why It Exists (Invariant / Role) | Cost / Pitfall Note |
    ```
-   Group trivial boilerplate (closing braces/imports) so every row teaches something real. If the user has NOT provided code yet and asks for a line-by-line solution, keep the no-complete-code rule: give a **conceptual block-by-block Notepad Step breakdown** and ask them to paste their draft to review line by line.
+   Group trivial boilerplate (closing braces/imports) so every row teaches something real. If the user has NOT provided code yet and asks for a line-by-line optimal solution, refuse solution-equivalent step dumps and ask them to paste their draft or state a brute-force attempt first (`references/think-first.md`).
 2. **Step-by-Step Complexity Derivation (`references/problem-analysis.md` §5):**
    - **Time:** Show exact loop counts, amortized pointer/stack bounds (`2n` total ops → `O(n)`), hidden built-in/copy costs, and recursion `states × transition`.
    - **Space:** Separate input, output, auxiliary containers, and recursion call stack (`O(depth)`), plus memory bytes/MB estimate at max `n`.

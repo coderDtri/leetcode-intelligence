@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import ast
 import json
 import re
@@ -235,7 +236,171 @@ def check_plugin_manifests(skill_version: str | None, errors: list[str]) -> None
             errors.append(f"{rel}: expected skills='./skills/', got {data.get('skills')!r}")
 
 
-def main() -> int:
+# ---- v4 budget and consistency gates --------------------------------------------------------
+MAX_SKILL_LINES = 120
+MAX_SKILL_TOKENS = 1500
+MAX_DESC_CHARS = 600
+MAX_REF_LINES = 150
+MAX_ROUTER_FILES = 2
+MIN_EVAL_CASES = 150
+
+
+def est_tokens(text: str) -> int:
+    """Rough token estimate (words x 1.35); good enough for budget gating."""
+    return round(len(text.split()) * 1.35)
+
+
+def check_router(skill_text: str, errors: list[str]) -> dict[str, list[str]]:
+    m_sec = re.search(r"^## 2\. Router.*?(?=^## 3\.)", skill_text.replace("\r\n", "\n"), re.M | re.S)
+    sec = m_sec.group(0) if m_sec else None
+    rows: dict[str, list[str]] = {}
+    if not sec:
+        errors.append("SKILL.md missing '## 2. Router' section")
+        return rows
+    for line in sec.splitlines():
+        m = re.match(r"\|\s*\*\*(\w+)\*\*\s*\|", line)
+        if not m:
+            continue
+        files = re.findall(r"`(references/[\w\-./]+\.md)`", line)
+        rows[m.group(1)] = files
+        if len(files) > MAX_ROUTER_FILES:
+            errors.append(f"router mode {m.group(1)!r} loads {len(files)} files (max {MAX_ROUTER_FILES})")
+        for f in files:
+            if not (SKILL_DIR / f).exists():
+                errors.append(f"router mode {m.group(1)!r} references missing {f}")
+    try:
+        sys.path.insert(0, str(SKILL_DIR / "scripts"))
+        import eval_runner  # noqa: PLC0415
+
+        if {k: v for k, v in eval_runner.MODE_FILES.items()} != rows:
+            errors.append("eval_runner.MODE_FILES does not match the SKILL.md router table")
+    except ImportError:
+        errors.append("scripts/eval_runner.py not importable")
+    return rows
+
+
+def check_budgets(skill_text: str, desc: object, errors: list[str]) -> None:
+    n = len(skill_text.splitlines())
+    if n > MAX_SKILL_LINES:
+        errors.append(f"SKILL.md has {n} lines (budget {MAX_SKILL_LINES})")
+    t = est_tokens(skill_text)
+    if t > MAX_SKILL_TOKENS:
+        errors.append(f"SKILL.md ~{t} tokens (budget {MAX_SKILL_TOKENS})")
+    if isinstance(desc, str) and len(desc) > MAX_DESC_CHARS:
+        errors.append(f"'description' is {len(desc)} chars (budget {MAX_DESC_CHARS}; spec hard cap 1024)")
+    for ref in sorted((SKILL_DIR / "references").glob("*.md")):
+        rl = len(ref.read_text(encoding="utf-8").splitlines())
+        if rl > MAX_REF_LINES:
+            errors.append(f"references/{ref.name} has {rl} lines (budget {MAX_REF_LINES})")
+
+
+def check_duplicate_rules(errors: list[str]) -> None:
+    """The same long rule sentence must not be stated in two reference files."""
+    seen: dict[str, str] = {}
+    for ref in sorted((SKILL_DIR / "references").glob("*.md")):
+        text = _strip_fenced_blocks(ref.read_text(encoding="utf-8"))
+        for line in text.splitlines():
+            norm = re.sub(r"[^a-z0-9 ]", "", line.lower()).strip()
+            if len(norm) >= 90 and not line.lstrip().startswith("|"):
+                if norm in seen and seen[norm] != ref.name:
+                    errors.append(f"duplicate rule text in {seen[norm]} and {ref.name}: {line.strip()[:60]!r}")
+                seen.setdefault(norm, ref.name)
+
+
+def check_eval_suite(errors: list[str]) -> int:
+    sys.path.insert(0, str(SKILL_DIR / "scripts"))
+    try:
+        import graders  # noqa: PLC0415
+    except ImportError:
+        errors.append("scripts/graders.py not importable")
+        return 0
+    ids: set[str] = set()
+    counts = {"dev": 0, "holdout": 0}
+    trig = {True: 0, False: 0}
+    for split in counts:
+        path = SKILL_DIR / "evals" / split / "cases.json"
+        if not path.exists():
+            errors.append(f"evals/{split}/cases.json missing")
+            continue
+        try:
+            items = json.loads(path.read_text(encoding="utf-8")).get("cases", [])
+        except json.JSONDecodeError as exc:
+            errors.append(f"evals/{split}/cases.json: invalid JSON -> {exc}")
+            continue
+        for c in items:
+            counts[split] += 1
+            cid = c.get("id")
+            if not cid or cid in ids:
+                errors.append(f"eval case id duplicate or missing: {cid!r}")
+            ids.add(str(cid))
+            if c.get("category") == "trigger":
+                trig[bool(c.get("should_trigger"))] += 1
+            else:
+                for g in list(c.get("checks", [])) + list(c.get("checks_final", [])):
+                    if g not in graders.GRADERS:
+                        errors.append(f"eval case {cid}: unknown grader {g!r}")
+    total = sum(counts.values())
+    if total < MIN_EVAL_CASES:
+        errors.append(f"only {total} eval cases (need {MIN_EVAL_CASES})")
+    if total and not 0.15 <= counts["holdout"] / total <= 0.25:
+        errors.append(f"holdout share {counts['holdout']}/{total} outside 15-25%")
+    if trig[True] < 15 or trig[False] < 15:
+        errors.append(f"trigger cases need >=15 positive and >=15 negative, got {trig}")
+    return total
+
+
+def check_versions(skill_version: str | None, errors: list[str]) -> None:
+    if not skill_version:
+        errors.append("metadata.version missing")
+        return
+    cff = SKILL_DIR / "CITATION.cff"
+    if cff.exists():
+        m = re.search(r"^version:\s*\"?([\w.\-]+)\"?\s*$", cff.read_text(encoding="utf-8"), re.M)
+        if not m or m.group(1) != skill_version:
+            errors.append(f"CITATION.cff version {m.group(1) if m else None!r} != {skill_version!r}")
+    log = SKILL_DIR / "CHANGELOG.md"
+    if log.exists():
+        m = re.search(r"^## \[?v?(\d+\.\d+\.\d+)", log.read_text(encoding="utf-8"), re.M)
+        if not m or m.group(1) != skill_version:
+            errors.append(f"CHANGELOG.md top entry {m.group(1) if m else None!r} != {skill_version!r}")
+    ev = SKILL_DIR / "tests" / "evals.json"
+    if ev.exists():
+        try:
+            if json.loads(ev.read_text(encoding="utf-8")).get("version") != skill_version:
+                errors.append("tests/evals.json version differs from SKILL.md version")
+        except json.JSONDecodeError as exc:
+            errors.append(f"tests/evals.json: invalid JSON -> {exc}")
+
+
+def check_data(errors: list[str]) -> None:
+    sys.path.insert(0, str(SKILL_DIR / "scripts"))
+    try:
+        import learner_memory  # noqa: PLC0415
+        import problem_map  # noqa: PLC0415
+
+        pm, pg = problem_map.load()
+        errors.extend(f"data: {e}" for e in problem_map.validate(pm, pg))
+        pats = pg.get("patterns", {})
+        for target, bridges in learner_memory.PATTERN_BRIDGES.items():
+            if target not in pats:
+                errors.append(f"learner_memory.PATTERN_BRIDGES unknown target {target!r}")
+            for anchor, _ in bridges:
+                if anchor not in pats:
+                    errors.append(f"learner_memory.PATTERN_BRIDGES unknown anchor {anchor!r} for {target!r}")
+        for target in learner_memory.PATTERN_DEFAULT_MODALITIES:
+            if target not in pats:
+                errors.append(f"learner_memory.PATTERN_DEFAULT_MODALITIES unknown target {target!r}")
+    except (ImportError, OSError, ValueError) as exc:
+        errors.append(f"data/ not loadable: {exc}")
+
+
+def main(argv: list[str] | None = None) -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--runtime-only", action="store_true", help="Skip evals/dev|holdout checks (for zip installs)")
+    args = ap.parse_args(argv)
     errors: list[str] = []
     warnings: list[str] = []
 
@@ -322,6 +487,10 @@ def main() -> int:
     standalone_md = SKILL_DIR.parent.parent / "LEETCODE_INTELLIGENCE_STANDALONE.md"
     if standalone_md.exists():
         st_text = standalone_md.read_text(encoding="utf-8")
+        if "v4.0.0" not in st_text.splitlines()[0]:
+            errors.append("LEETCODE_INTELLIGENCE_STANDALONE.md header missing v4.0.0")
+        if "TOPIC | PATTERN | WHY" in st_text:
+            errors.append("LEETCODE_INTELLIGENCE_STANDALONE.md contains superseded v3 template 'TOPIC | PATTERN | WHY'")
         full_block = extract_section_block(st_text, "1. Full Standalone Prompt", "2. ChatGPT Custom Instructions")
         gpt_block = extract_section_block(st_text, "2. ChatGPT Custom Instructions", "3. Gemini Gems Prompt")
         gem_block = extract_section_block(st_text, "3. Gemini Gems Prompt")
@@ -343,6 +512,12 @@ def main() -> int:
     eval_count = validate_evals(errors)
     meta = fm.get("metadata")
     skill_version = meta.get("version") if isinstance(meta, dict) else None
+    check_budgets(skill_text, desc, errors)
+    check_router(skill_text, errors)
+    check_duplicate_rules(errors)
+    suite_cases = 0 if args.runtime_only else check_eval_suite(errors)
+    check_versions(skill_version, errors)
+    check_data(errors)
     check_plugin_manifests(skill_version, errors)
 
     for w in warnings:
@@ -354,7 +529,7 @@ def main() -> int:
 
     print(
         f"PASS: {SKILL_DIR.name} v{skill_version or '?'} validated ({line_count} lines, {body_len} body chars in SKILL.md, "
-        f"desc={len(str(desc))} chars, {eval_count} evals, all links/scripts/manifests/host-compat clean)."
+        f"desc={len(str(desc))} chars, {eval_count} v3 evals + {suite_cases} suite cases, budgets/router/data/versions clean)."
     )
     return 0
 

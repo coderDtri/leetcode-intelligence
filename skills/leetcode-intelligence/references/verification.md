@@ -1,6 +1,6 @@
 # Verification, Edge Cases, Honesty & Tool Safety
 
-Load this guide during Standard/Explain/Deep verification, complex proofs, external resource lookup, or whenever local scripts/tools are considered.
+Load this guide during `coach`, `review`, `explain`, `mock`, or `integrity` verification, complex proofs, external resource lookup, or whenever local scripts/tools are considered.
 
 ## 1. Pre-Response Verification Checklist
 

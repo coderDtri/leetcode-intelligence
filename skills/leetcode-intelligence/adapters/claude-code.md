@@ -16,7 +16,7 @@ Claude Code loads `name` + `description` at startup, reads `SKILL.md` on trigger
 | Learner pattern memory | `Bash` (`scripts/learner_memory.py`) | Store `.leetcode-intelligence/learner-memory.json` in workspace when authorized; fall back to `save state` otherwise. |
 | Visual diagrams & animations | `Bash` (`scripts/render_visual.py`) | Render offline `.svg` diagrams and interactive `.html` step-players; use `manim`/`ffmpeg` only if installed. |
 | Verified YouTube references | Web search / MCP (if enabled) | Verify URLs before citing; otherwise give canonical channel search queries marked unverified offline. |
-| Deep-mode specialists | Subagents (when enabled) | Run only for hard/multi-pattern problems; avoid spawning subagents for Quick/Standard turns. |
+| Complex problem specialists | Subagents (when enabled) | Run only for hard/multi-pattern problems; avoid spawning subagents for `quick` or routine `coach` turns. |
 | Local testing | `Bash` (permission-gated) | Run `scripts/run_local_test.py` only on user's local solution file with permission; never fabricate test results. |
 | Claude.ai / Projects | Project Instructions + Knowledge | Paste `SKILL.md` body (omit YAML frontmatter) into Project Instructions; attach `references/*.md` as Project Knowledge. |
 

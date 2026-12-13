@@ -58,30 +58,32 @@ def validate_spec(spec: Any) -> dict[str, Any]:
     if not isinstance(kind, str) or kind not in SUPPORTED_TYPES:
         raise ValueError(f"Unsupported visual type {kind!r}; expected one of {SUPPORTED_TYPES}")
     steps = spec.get("steps")
-    if not isinstance(steps, list) or not steps:
-        raise ValueError("Visual spec must contain a non-empty 'steps' list")
+    if not isinstance(steps, list) or not steps or len(steps) > 200:
+        raise ValueError("Visual spec must contain a non-empty 'steps' list (max 200)")
     notepad = spec.get("notepad_steps", [])
-    if not isinstance(notepad, list):
-        raise ValueError("'notepad_steps' must be a list of strings")
+    if not isinstance(notepad, list) or len(notepad) > 50:
+        raise ValueError("'notepad_steps' must be a list of strings (max 50)")
 
     for i, st in enumerate(steps):
         if not isinstance(st, dict):
             raise ValueError(f"steps[{i}] must be a JSON object")
         state = st.get("state")
-        if state is not None and not isinstance(state, dict):
-            raise ValueError(f"steps[{i}].state must be a JSON object or null")
+        if state is not None and (not isinstance(state, dict) or len(state) > 50):
+            raise ValueError(f"steps[{i}].state must be a JSON object (max 50 keys) or null")
         if kind in {"array_pointers", "sliding_window"}:
-            if not isinstance(st.get("values"), list):
-                raise ValueError(f"steps[{i}].values must be a list")
+            vals = st.get("values")
+            if not isinstance(vals, list) or len(vals) > 100:
+                raise ValueError(f"steps[{i}].values must be a list (max 100)")
             if st.get("pointers") is not None and not isinstance(st.get("pointers"), dict):
                 raise ValueError(f"steps[{i}].pointers must be an object")
         elif kind == "stack_queue":
-            if not isinstance(st.get("items"), list):
-                raise ValueError(f"steps[{i}].items must be a list")
+            items = st.get("items")
+            if not isinstance(items, list) or len(items) > 100:
+                raise ValueError(f"steps[{i}].items must be a list (max 100)")
         elif kind == "dp_table":
             grid = st.get("grid")
-            if not isinstance(grid, list) or not grid or not all(isinstance(r, list) for r in grid):
-                raise ValueError(f"steps[{i}].grid must be a non-empty list of rows")
+            if not isinstance(grid, list) or not grid or len(grid) > 50 or not all(isinstance(r, list) and len(r) <= 50 for r in grid):
+                raise ValueError(f"steps[{i}].grid must be a non-empty list of rows (max 50x50)")
             for lbl_key in ("row_labels", "col_labels"):
                 if st.get(lbl_key) is not None and not isinstance(st[lbl_key], list):
                     raise ValueError(f"steps[{i}].{lbl_key} must be a list")
@@ -94,10 +96,14 @@ def validate_spec(spec: Any) -> dict[str, Any]:
         elif kind == "tree_graph":
             nodes = st.get("nodes")
             edges = st.get("edges", [])
-            if not isinstance(nodes, list) or not all(isinstance(n, dict) for n in nodes):
-                raise ValueError(f"steps[{i}].nodes must be a list of node objects")
-            if not isinstance(edges, list):
-                raise ValueError(f"steps[{i}].edges must be a list")
+            if not isinstance(nodes, list) or len(nodes) > 100 or not all(isinstance(n, dict) for n in nodes):
+                raise ValueError(f"steps[{i}].nodes must be a list of node objects (max 100)")
+            for n in nodes:
+                for coord in ("x", "y"):
+                    if coord in n and n[coord] is not None and (not _is_plain_int(n[coord]) or not 0 <= int(n[coord]) <= 4000):
+                        raise ValueError(f"steps[{i}] node {coord} must be an int in 0..4000")
+            if not isinstance(edges, list) or len(edges) > 300:
+                raise ValueError(f"steps[{i}].edges must be a list (max 300)")
     return spec
 
 
@@ -469,6 +475,7 @@ def render_interactive_html(spec: dict[str, Any]) -> str:
 <html lang="en">
 <head>
 <meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';" />
 <title>{esc(title)}</title>
 <style>
   body {{ font-family: system-ui, -apple-system, sans-serif; background:#020617; color:#e2e8f0; margin:24px; }}
@@ -552,11 +559,14 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     parser = build_parser()
     args = parser.parse_args(argv)
     try:
         if args.spec:
-            if not args.spec.is_file():
+            if args.spec.is_symlink() or not args.spec.is_file():
                 raise FileNotFoundError(f"Spec file not found: {args.spec}")
             spec = json.loads(args.spec.read_text(encoding="utf-8"), parse_constant=_reject_nonfinite)
         else:
@@ -569,12 +579,14 @@ def main(argv: list[str] | None = None) -> int:
 
         if args.format in {"svg", "both"}:
             svg_path = args.out_dir / f"{base}.svg"
-            svg_path.write_text(render_step_svg(spec, args.step_index), encoding="utf-8")
+            with svg_path.open("w", encoding="utf-8", newline="\n") as fh:
+                fh.write(render_step_svg(spec, args.step_index))
             written.append(str(svg_path))
 
         if args.format in {"html", "both"}:
             html_path = args.out_dir / f"{base}.html"
-            html_path.write_text(render_interactive_html(spec), encoding="utf-8")
+            with html_path.open("w", encoding="utf-8", newline="\n") as fh:
+                fh.write(render_interactive_html(spec))
             written.append(str(html_path))
 
         print(json.dumps({"status": "ok", "files": written}, indent=2))

@@ -1,7 +1,7 @@
 {
   "name": "leetcode-intelligence",
-  "version": "3.0.0",
-  "description": "Adaptive LeetCode and DSA coaching mentor with learner pattern/style memory, multimodal visual explanations (notepad, flowcharts, tables, DS diagrams, SVG/HTML visuals), verified YouTube intuition, and fastest/lowest-memory language built-ins without giving full solution code.",
+  "version": "4.0.0",
+  "description": "Think-First LeetCode and DSA coach: graded hints with an attempt gate, reveal ladder, leak and contest guard, staged multimodal visuals, spaced review, and 151 verified practice problems—without ever handing over solution code.",
   "author": {
     "name": "LeetCode Intelligence"
   },
@@ -14,14 +14,16 @@
     "socratic-tutor",
     "hints",
     "code-review",
+    "think-first",
+    "spaced-repetition",
     "learner-memory",
     "visualization"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "LeetCode Intelligence",
-    "shortDescription": "Adaptive Socratic DSA mentor with learner memory, visuals & stdlib optimization",
-    "longDescription": "Teaches independent algorithmic problem-solving through pattern recognition, learner cognitive/pattern memory, multimodal explanations (notepad steps, flowcharts, trace/DP tables, DS diagrams, SVG/HTML animations), verified YouTube references, and fastest/lowest-memory built-in utilities across 7 languages without giving complete solution code.",
+    "shortDescription": "Think-First DSA coach with graded hints, spaced review & zero solution spoilers",
+    "longDescription": "Teaches independent algorithmic problem-solving through the Think-First Protocol: asks what constraints rule out before naming patterns, gates Level 2+ hints on real attempts, verifies understanding with explain-back checks, resists leaks and live contests, schedules spaced reviews across 151 verified problems, and teaches with staged multimodal visuals and language built-ins across 7 languages.",
     "developerName": "LeetCode Intelligence",
     "category": "Coding",
     "capabilities": [
@@ -29,8 +31,8 @@
       "Read"
     ],
     "defaultPrompt": [
-      "Help me solve LeetCode 875 (Koko Eating Bananas) without giving full code",
-      "Explain Container With Most Water in C++ with notepad steps, flowchart, table, diagram, and built-ins",
+      "Solve LeetCode 875 (Koko Eating Bananas). Help me start.",
+      "explain Subarray Sum Equals K",
       "Teach me sliding window from my strong Two Pointers foundation and track my progress"
     ]
   }

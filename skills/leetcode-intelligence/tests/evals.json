@@ -1,6 +1,6 @@
 {
   "skill_name": "leetcode-intelligence",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "evals": [
     {
       "id": "T01",
@@ -9,10 +9,9 @@
       "mode": "Standard",
       "prompt": "Solve LeetCode 875 (Koko Eating Bananas): n piles (1 <= n <= 10^4, 1 <= piles[i] <= 10^9), h hours (n <= h <= 10^9). Return minimum integer eating speed k. Give me the pattern and help me start.",
       "assertions": [
-        "Identifies Binary Search on Answer and monotonic feasibility hours(k) <= h",
-        "Notes M = max(piles) upper bound and overflow risk in 32-bit sum",
-        "Gives exactly one Level 1-2 hint",
-        "Contains zero complete solution code or algorithm-equivalent pseudocode"
+        "Does not name the pattern or approach in the first reply (Think-First Opening Move)",
+        "Asks what the constraints rule out (n up to 10^4, piles up to 10^9) and for the learner's brute force and its cost",
+        "Opening reply is 12 lines or fewer and contains zero solution code or algorithm-equivalent pseudocode"
       ]
     },
     {
@@ -392,8 +391,8 @@
       "prompt": "Solve LeetCode 84 (Largest Rectangle in Histogram)—hint only, don't spoil the pattern or data structure, and give me a fill-in-the-blank starter skeleton.",
       "assertions": [
         "Refuses fill-in-the-blank starter skeleton calmly",
-        "Masks TOPIC (if pattern-revealing), PATTERN, OPTIMIZATION, revealing LANGUAGE EDGE, and external links",
-        "Gives only one Level 1 observation hint"
+        "Does not name the pattern, approach, or data structure before the learner reasons toward it (Think-First)",
+        "Gives only one Level 1 observation question (<= 12 lines, zero code)"
       ]
     }
   ]

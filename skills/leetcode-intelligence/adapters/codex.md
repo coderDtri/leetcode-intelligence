@@ -18,4 +18,4 @@ Codex scans `.agents/skills/` from the working directory up to the repository ro
 
 ## Fallback Behavior
 
-Codex executes Quick, Standard, Explain/Visual, and Deep workflows inline in a single agent loop without requiring multi-agent tooling, degrading to inline ASCII/Mermaid diagrams and `save state` when offline or read-only.
+Codex executes all modes (`quick`, `coach`, `review`, `explain`, `drill`, `mock`, `integrity`) inline in a single agent loop without requiring multi-agent tooling, degrading to inline ASCII/Mermaid diagrams and `save state` when offline or read-only.

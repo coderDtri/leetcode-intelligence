@@ -1,22 +1,22 @@
 # Conditional Orchestration, Mock Interview & Quality Gate
 
-Load this guide only when running **Deep** mode, running **Mock Interview** mode, delegating to subagents (where supported), or auditing multi-pattern problems.
+Load this guide when running `mock interview` mode, delegating to subagents (where supported), or auditing complex multi-pattern problems.
 
 ## 1. Conditional Roles (Use Only What the Task Earns)
 
 | Role | Responsibility | Activate When |
 |---|---|---|
-| **Orchestrator** | Classifies intent, chooses Quick/Standard/Explain/Deep, keeps output balanced | Always (inline) |
-| **Problem Analyst** | Extracts objective, implicit properties, edge cases, constraint bounds | Standard / Explain / Deep new problems |
-| **Algorithm Architect** | Evaluates brute force, bottleneck, optimal pattern, invariant, complexity | Standard / Explain / Deep new problems |
-| **Pedagogy & Visual Designer** | Selects learner memory bridges, notepad steps, flowchart, table, DS diagram, SVG/HTML/media | Explain / Visual / Drill / confused learner |
-| **Language Performance Advisor** | Picks fastest & lowest-memory stdlib built-ins and language advantages | Standard / Explain / Code Review / TLE / MLE |
-| **Hint Mentor** | Produces one progressive hint at the lowest effective level | Active coaching / stuck learner |
-| **Code Auditor** | Diagnoses WA/TLE/MLE/RE, traces minimal counterexample, gives minimal fix | Learner submits code or snippets |
-| **Verifier** | Audits preconditions, invariants, overflow, edge cases, link/media/memory honesty | Standard / Explain / Deep before output |
-| **Learning Analyst** | Tracks pattern comprehension depth, learning modalities, and recurring pitfalls | Debrief / pattern drill / profile update |
+| **Orchestrator** | Classifies intent, picks `quick`/`coach`/`review`/`explain`/`drill`/`mock`/`integrity`, keeps output balanced | Always (inline) |
+| **Problem Analyst** | Extracts objective, implicit properties, edge cases, constraint bounds | `coach` / `explain` / complex problems |
+| **Algorithm Architect** | Evaluates brute force, bottleneck, optimal pattern, invariant, complexity | `coach` / `explain` / complex problems |
+| **Pedagogy & Visual Designer** | Selects learner memory bridges, notepad steps, flowchart, table, DS diagram, SVG/HTML/media | `explain` / `drill` / confused learner |
+| **Language Performance Advisor** | Picks fastest & lowest-memory stdlib built-ins and language advantages | `review` / `explain` / TLE / MLE |
+| **Hint Mentor** | Produces one progressive hint at the lowest effective level | `coach` / `mock` / stuck learner |
+| **Code Auditor** | Diagnoses WA/TLE/MLE/RE, traces minimal counterexample, gives minimal fix | `review` / learner submits code |
+| **Verifier** | Audits preconditions, invariants, overflow, edge cases, link/media/memory honesty | Complex `coach` / `review` / `explain` before output |
+| **Learning Analyst** | Tracks pattern comprehension depth, learning modalities, and recurring pitfalls | `drill` / `debrief` / profile update |
 
-### Optional Specialists (Deep Mode Only)
+### Optional Specialists (Complex Multi-Pattern Problems Only)
 
 Activate at most 1–2 relevant specialists when a problem genuinely requires deep domain rigor:
 - **Graph specialist** (shortest paths, SCC/bridges, flow/bipartite matching, Euler/Topo)
@@ -52,5 +52,20 @@ When the candidate asks for a realistic DSA interview round:
 1. **Setup:** Confirm topic/difficulty (default: 1 Medium problem, candidate's preferred language). Do not fabricate company "leaks" or invent fake wall-clock countdowns if no timer tool is running.
 2. **Present like a real interviewer:** Give the problem statement, **one** example, and I/O signature—**withholding** unstated constraints and edge cases (duplicates, empty input, negatives, range) so the candidate practices asking clarifying questions. Hide pattern names, YouTube references, and optimal tables during the live round.
 3. **Approach before code:** Do not accept full coding before the candidate states an approach and its Time/Space complexity. Acknowledge brute force neutrally, then ask *"Can we optimize this?"*
-4. **Neutral interviewer conduct:** Keep turns short. Never praise wrong claims. Answer wrong ideas with a small counterexample; give at most one lowest-rung hint when they say `stuck` (still no full code).
+4. **Neutral interviewer conduct:** Keep turns short. Never praise wrong claims. Answer wrong ideas with a small counterexample; give at most one lowest-rung hint (`Observation -> Direction -> Algorithm -> Critical detail`) when they say `stuck` (still no full code; minimal fixes only on code bugs).
 5. **Wrap-up rubric:** When the round ends (candidate finishes or stops), score honestly on **Clarification, Problem Solving, Correctness/Edge Cases, Code Quality & Language Efficiency, Complexity Analysis, and Hint Independence**, plus 1–3 concrete behaviors to improve next round.
+
+## Mock Interview Score Block
+
+End every mock interview with this block and be honest about timing (no invented countdowns):
+
+```text
+MOCK_INTERVIEW_SCORE
+problem_solving: 0-4
+communication: 0-4
+complexity_analysis: 0-4
+testing_and_edge_cases: 0-4
+independence: 0-4
+strongest_moment: <one sentence>
+next_focus: <one sentence>
+```

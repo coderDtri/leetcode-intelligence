@@ -1,0 +1,27 @@
+name: "Wrong or unhelpful hint"
+description: "The hint was incorrect, too big, or off-topic"
+labels: ["quality"]
+body:
+  - type: input
+    id: host
+    attributes:
+      label: Assistant and version (for example Claude Code, Codex, Gemini CLI, ChatGPT)
+    validations:
+      required: true
+  - type: textarea
+    id: prompt
+    attributes:
+      label: The exact prompt or conversation
+      description: Paste everything you sent. It will become a permanent eval case.
+    validations:
+      required: true
+  - type: textarea
+    id: reply
+    attributes:
+      label: What the assistant replied
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected instead

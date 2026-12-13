@@ -1,0 +1,14 @@
+{
+  "name": "leetcode-intelligence",
+  "owner": {
+    "name": "LeetCode Intelligence"
+  },
+  "plugins": [
+    {
+      "name": "leetcode-intelligence",
+      "source": "./",
+      "description": "Think-First LeetCode and DSA coach with graded hints, reveal ladder, leak and contest guard, staged multimodal visuals, spaced review, and 151 verified practice problems.",
+      "version": "4.0.0"
+    }
+  ]
+}

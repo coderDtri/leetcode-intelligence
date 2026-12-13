@@ -1,0 +1,1540 @@
+{
+ "schema_version": "1.0.0",
+ "verified_on": "2026-12-12",
+ "verification": "Each problem number and title slug was cross-checked against a public problem-folder listing (see scripts/verify_problem_map.py). Tiers (1 intro, 2 core, 3 stretch) and twists are original to this project; they are not LeetCode difficulty labels.",
+ "problems": [
+  {
+   "id": 1,
+   "title": "Two Sum",
+   "tier": 1,
+   "patterns": [
+    "frequency-hashmap"
+   ],
+   "twist": "Check the complement before inserting the current number",
+   "cousins": [
+    167,
+    15
+   ]
+  },
+  {
+   "id": 2,
+   "title": "Add Two Numbers",
+   "tier": 1,
+   "patterns": [
+    "linked-list"
+   ],
+   "twist": "Carry must survive after both lists end"
+  },
+  {
+   "id": 3,
+   "title": "Longest Substring Without Repeating Characters",
+   "tier": 2,
+   "patterns": [
+    "sliding-window"
+   ],
+   "twist": "Jump or shrink l past the previous duplicate",
+   "cousins": [
+    424,
+    567
+   ]
+  },
+  {
+   "id": 4,
+   "title": "Median of Two Sorted Arrays",
+   "tier": 3,
+   "patterns": [
+    "binary-search"
+   ],
+   "twist": "Binary search the partition, not the value"
+  },
+  {
+   "id": 5,
+   "title": "Longest Palindromic Substring",
+   "tier": 2,
+   "patterns": [
+    "dp-2d",
+    "two-pointers"
+   ],
+   "twist": "Expand around every centre",
+   "cousins": [
+    647
+   ]
+  },
+  {
+   "id": 7,
+   "title": "Reverse Integer",
+   "tier": 1,
+   "patterns": [
+    "matrix-simulation"
+   ],
+   "twist": "Check overflow before it happens"
+  },
+  {
+   "id": 10,
+   "title": "Regular Expression Matching",
+   "tier": 3,
+   "patterns": [
+    "dp-2d"
+   ],
+   "twist": "Handle star as zero or more of the previous item"
+  },
+  {
+   "id": 11,
+   "title": "Container With Most Water",
+   "tier": 2,
+   "patterns": [
+    "two-pointers"
+   ],
+   "twist": "Move the shorter wall; the taller one cannot help",
+   "cousins": [
+    42
+   ]
+  },
+  {
+   "id": 15,
+   "title": "3Sum",
+   "tier": 2,
+   "patterns": [
+    "two-pointers"
+   ],
+   "twist": "Fix one value, then two pointers; skip duplicates",
+   "cousins": [
+    1,
+    167
+   ]
+  },
+  {
+   "id": 17,
+   "title": "Letter Combinations of a Phone Number",
+   "tier": 2,
+   "patterns": [
+    "backtracking"
+   ]
+  },
+  {
+   "id": 19,
+   "title": "Remove Nth Node From End of List",
+   "tier": 2,
+   "patterns": [
+    "two-pointers",
+    "linked-list"
+   ],
+   "twist": "A gap of n between two pointers"
+  },
+  {
+   "id": 20,
+   "title": "Valid Parentheses",
+   "tier": 1,
+   "patterns": [
+    "stack"
+   ]
+  },
+  {
+   "id": 21,
+   "title": "Merge Two Sorted Lists",
+   "tier": 1,
+   "patterns": [
+    "linked-list"
+   ],
+   "twist": "A dummy head removes special cases",
+   "cousins": [
+    23
+   ]
+  },
+  {
+   "id": 22,
+   "title": "Generate Parentheses",
+   "tier": 2,
+   "patterns": [
+    "backtracking"
+   ],
+   "twist": "Track open and close counts, not strings of choices"
+  },
+  {
+   "id": 23,
+   "title": "Merge k Sorted Lists",
+   "tier": 3,
+   "patterns": [
+    "heap",
+    "linked-list"
+   ],
+   "cousins": [
+    21
+   ]
+  },
+  {
+   "id": 25,
+   "title": "Reverse Nodes in k-Group",
+   "tier": 3,
+   "patterns": [
+    "linked-list"
+   ],
+   "twist": "Reverse in place, reconnect the group ends",
+   "cousins": [
+    206
+   ]
+  },
+  {
+   "id": 26,
+   "title": "Remove Duplicates from Sorted Array",
+   "tier": 1,
+   "patterns": [
+    "two-pointers"
+   ]
+  },
+  {
+   "id": 33,
+   "title": "Search in Rotated Sorted Array",
+   "tier": 2,
+   "patterns": [
+    "binary-search"
+   ],
+   "twist": "One half is always sorted",
+   "cousins": [
+    153
+   ]
+  },
+  {
+   "id": 34,
+   "title": "Find First and Last Position of Element in Sorted Array",
+   "tier": 2,
+   "patterns": [
+    "binary-search"
+   ],
+   "twist": "Two boundary searches"
+  },
+  {
+   "id": 36,
+   "title": "Valid Sudoku",
+   "tier": 1,
+   "patterns": [
+    "frequency-hashmap"
+   ]
+  },
+  {
+   "id": 39,
+   "title": "Combination Sum",
+   "tier": 2,
+   "patterns": [
+    "backtracking"
+   ],
+   "twist": "Reuse allowed, so do not advance the index",
+   "cousins": [
+    40
+   ]
+  },
+  {
+   "id": 40,
+   "title": "Combination Sum II",
+   "tier": 2,
+   "patterns": [
+    "backtracking"
+   ],
+   "twist": "Sort, then skip equal siblings at the same depth",
+   "cousins": [
+    39
+   ]
+  },
+  {
+   "id": 42,
+   "title": "Trapping Rain Water",
+   "tier": 3,
+   "patterns": [
+    "two-pointers",
+    "monotonic-stack"
+   ],
+   "twist": "Water at i is bounded by the lower of the two side maxima",
+   "cousins": [
+    11
+   ]
+  },
+  {
+   "id": 43,
+   "title": "Multiply Strings",
+   "tier": 2,
+   "patterns": [
+    "matrix-simulation"
+   ]
+  },
+  {
+   "id": 45,
+   "title": "Jump Game II",
+   "tier": 2,
+   "patterns": [
+    "greedy"
+   ],
+   "twist": "Count the current range's end as a jump boundary",
+   "cousins": [
+    55
+   ]
+  },
+  {
+   "id": 46,
+   "title": "Permutations",
+   "tier": 2,
+   "patterns": [
+    "backtracking"
+   ],
+   "twist": "A used-flag per element",
+   "cousins": [
+    78
+   ]
+  },
+  {
+   "id": 48,
+   "title": "Rotate Image",
+   "tier": 2,
+   "patterns": [
+    "matrix-simulation"
+   ],
+   "twist": "Transpose then reverse rows"
+  },
+  {
+   "id": 49,
+   "title": "Group Anagrams",
+   "tier": 1,
+   "patterns": [
+    "frequency-hashmap"
+   ],
+   "twist": "The key must be identical for all anagrams",
+   "cousins": [
+    242
+   ]
+  },
+  {
+   "id": 50,
+   "title": "Pow(x, n)",
+   "tier": 2,
+   "patterns": [
+    "binary-search"
+   ],
+   "twist": "Halve the exponent each step"
+  },
+  {
+   "id": 51,
+   "title": "N-Queens",
+   "tier": 3,
+   "patterns": [
+    "backtracking"
+   ],
+   "twist": "Track columns and both diagonals"
+  },
+  {
+   "id": 53,
+   "title": "Maximum Subarray",
+   "tier": 1,
+   "patterns": [
+    "dp-1d",
+    "greedy"
+   ],
+   "twist": "Extend the current run or start fresh",
+   "cousins": [
+    152
+   ]
+  },
+  {
+   "id": 54,
+   "title": "Spiral Matrix",
+   "tier": 2,
+   "patterns": [
+    "matrix-simulation"
+   ],
+   "twist": "Shrink four boundaries"
+  },
+  {
+   "id": 55,
+   "title": "Jump Game",
+   "tier": 2,
+   "patterns": [
+    "greedy"
+   ],
+   "twist": "Track the farthest reachable index",
+   "cousins": [
+    45
+   ]
+  },
+  {
+   "id": 56,
+   "title": "Merge Intervals",
+   "tier": 2,
+   "patterns": [
+    "intervals"
+   ],
+   "twist": "Sort by start",
+   "cousins": [
+    57
+   ]
+  },
+  {
+   "id": 57,
+   "title": "Insert Interval",
+   "tier": 2,
+   "patterns": [
+    "intervals"
+   ]
+  },
+  {
+   "id": 62,
+   "title": "Unique Paths",
+   "tier": 1,
+   "patterns": [
+    "dp-2d"
+   ]
+  },
+  {
+   "id": 66,
+   "title": "Plus One",
+   "tier": 1,
+   "patterns": [
+    "matrix-simulation"
+   ]
+  },
+  {
+   "id": 70,
+   "title": "Climbing Stairs",
+   "tier": 1,
+   "patterns": [
+    "dp-1d"
+   ]
+  },
+  {
+   "id": 72,
+   "title": "Edit Distance",
+   "tier": 3,
+   "patterns": [
+    "dp-2d"
+   ],
+   "twist": "Three moves: insert, delete, replace",
+   "cousins": [
+    1143
+   ]
+  },
+  {
+   "id": 73,
+   "title": "Set Matrix Zeroes",
+   "tier": 2,
+   "patterns": [
+    "matrix-simulation"
+   ],
+   "twist": "Use the first row and column as markers"
+  },
+  {
+   "id": 74,
+   "title": "Search a 2D Matrix",
+   "tier": 2,
+   "patterns": [
+    "binary-search"
+   ],
+   "twist": "Treat the matrix as one sorted array",
+   "cousins": [
+    704
+   ]
+  },
+  {
+   "id": 75,
+   "title": "Sort Colors",
+   "tier": 2,
+   "patterns": [
+    "two-pointers"
+   ],
+   "twist": "Three-way partition with three pointers"
+  },
+  {
+   "id": 76,
+   "title": "Minimum Window Substring",
+   "tier": 3,
+   "patterns": [
+    "sliding-window"
+   ],
+   "twist": "Track how many distinct requirements are satisfied",
+   "cousins": [
+    567
+   ]
+  },
+  {
+   "id": 78,
+   "title": "Subsets",
+   "tier": 2,
+   "patterns": [
+    "backtracking"
+   ],
+   "twist": "Each element is in or out",
+   "cousins": [
+    90
+   ]
+  },
+  {
+   "id": 79,
+   "title": "Word Search",
+   "tier": 2,
+   "patterns": [
+    "backtracking",
+    "graph-dfs"
+   ],
+   "twist": "Restore the cell after exploring"
+  },
+  {
+   "id": 84,
+   "title": "Largest Rectangle in Histogram",
+   "tier": 3,
+   "patterns": [
+    "monotonic-stack"
+   ],
+   "twist": "Each bar finds its nearest smaller bar on both sides",
+   "cousins": [
+    739
+   ]
+  },
+  {
+   "id": 90,
+   "title": "Subsets II",
+   "tier": 2,
+   "patterns": [
+    "backtracking"
+   ],
+   "twist": "Sort, then skip equal siblings",
+   "cousins": [
+    78
+   ]
+  },
+  {
+   "id": 91,
+   "title": "Decode Ways",
+   "tier": 2,
+   "patterns": [
+    "dp-1d"
+   ],
+   "twist": "Zero digits need special handling"
+  },
+  {
+   "id": 97,
+   "title": "Interleaving String",
+   "tier": 3,
+   "patterns": [
+    "dp-2d"
+   ]
+  },
+  {
+   "id": 98,
+   "title": "Validate Binary Search Tree",
+   "tier": 2,
+   "patterns": [
+    "tree-dfs"
+   ],
+   "twist": "Pass lower and upper bounds, not just the parent"
+  },
+  {
+   "id": 100,
+   "title": "Same Tree",
+   "tier": 1,
+   "patterns": [
+    "tree-dfs"
+   ]
+  },
+  {
+   "id": 102,
+   "title": "Binary Tree Level Order Traversal",
+   "tier": 1,
+   "patterns": [
+    "bfs"
+   ],
+   "twist": "Process one level per loop using the queue size",
+   "cousins": [
+    199
+   ]
+  },
+  {
+   "id": 104,
+   "title": "Maximum Depth of Binary Tree",
+   "tier": 1,
+   "patterns": [
+    "tree-dfs"
+   ]
+  },
+  {
+   "id": 105,
+   "title": "Construct Binary Tree from Preorder and Inorder Traversal",
+   "tier": 3,
+   "patterns": [
+    "tree-dfs"
+   ],
+   "twist": "Preorder gives roots, inorder splits sides"
+  },
+  {
+   "id": 110,
+   "title": "Balanced Binary Tree",
+   "tier": 2,
+   "patterns": [
+    "tree-dfs"
+   ]
+  },
+  {
+   "id": 121,
+   "title": "Best Time to Buy and Sell Stock",
+   "tier": 1,
+   "patterns": [
+    "sliding-window",
+    "greedy"
+   ],
+   "twist": "Track the minimum price so far"
+  },
+  {
+   "id": 124,
+   "title": "Binary Tree Maximum Path Sum",
+   "tier": 3,
+   "patterns": [
+    "tree-dfs"
+   ],
+   "twist": "Ignore negative child contributions",
+   "cousins": [
+    543
+   ]
+  },
+  {
+   "id": 125,
+   "title": "Valid Palindrome",
+   "tier": 1,
+   "patterns": [
+    "two-pointers"
+   ]
+  },
+  {
+   "id": 127,
+   "title": "Word Ladder",
+   "tier": 3,
+   "patterns": [
+    "bfs"
+   ],
+   "twist": "Group words by wildcard patterns to find neighbours"
+  },
+  {
+   "id": 128,
+   "title": "Longest Consecutive Sequence",
+   "tier": 2,
+   "patterns": [
+    "frequency-hashmap"
+   ],
+   "twist": "Start counting only from sequence starts"
+  },
+  {
+   "id": 130,
+   "title": "Surrounded Regions",
+   "tier": 2,
+   "patterns": [
+    "graph-dfs"
+   ],
+   "twist": "Mark what escapes, flip the rest"
+  },
+  {
+   "id": 131,
+   "title": "Palindrome Partitioning",
+   "tier": 2,
+   "patterns": [
+    "backtracking"
+   ]
+  },
+  {
+   "id": 133,
+   "title": "Clone Graph",
+   "tier": 2,
+   "patterns": [
+    "graph-dfs",
+    "frequency-hashmap"
+   ],
+   "twist": "Map old nodes to new nodes before recursing"
+  },
+  {
+   "id": 134,
+   "title": "Gas Station",
+   "tier": 2,
+   "patterns": [
+    "greedy"
+   ],
+   "twist": "If the total is non-negative a start exists"
+  },
+  {
+   "id": 136,
+   "title": "Single Number",
+   "tier": 1,
+   "patterns": [
+    "bit-manipulation"
+   ],
+   "twist": "XOR cancels pairs"
+  },
+  {
+   "id": 138,
+   "title": "Copy List with Random Pointer",
+   "tier": 2,
+   "patterns": [
+    "linked-list",
+    "frequency-hashmap"
+   ],
+   "twist": "Map old nodes to new nodes"
+  },
+  {
+   "id": 139,
+   "title": "Word Break",
+   "tier": 2,
+   "patterns": [
+    "dp-1d"
+   ],
+   "twist": "dp[i] means the prefix of length i is breakable"
+  },
+  {
+   "id": 141,
+   "title": "Linked List Cycle",
+   "tier": 1,
+   "patterns": [
+    "fast-slow-pointers"
+   ],
+   "cousins": [
+    142
+   ]
+  },
+  {
+   "id": 142,
+   "title": "Linked List Cycle II",
+   "tier": 2,
+   "patterns": [
+    "fast-slow-pointers"
+   ],
+   "twist": "The meeting point reveals the cycle start",
+   "cousins": [
+    141
+   ]
+  },
+  {
+   "id": 143,
+   "title": "Reorder List",
+   "tier": 2,
+   "patterns": [
+    "linked-list",
+    "fast-slow-pointers"
+   ],
+   "twist": "Find the middle, reverse the second half, then merge"
+  },
+  {
+   "id": 146,
+   "title": "LRU Cache",
+   "tier": 3,
+   "patterns": [
+    "linked-list",
+    "frequency-hashmap"
+   ],
+   "twist": "Hash map plus doubly linked list gives O(1)"
+  },
+  {
+   "id": 150,
+   "title": "Evaluate Reverse Polish Notation",
+   "tier": 2,
+   "patterns": [
+    "stack"
+   ],
+   "twist": "Operand order matters for subtraction and division"
+  },
+  {
+   "id": 152,
+   "title": "Maximum Product Subarray",
+   "tier": 2,
+   "patterns": [
+    "dp-1d"
+   ],
+   "twist": "Track both max and min because negatives flip them",
+   "cousins": [
+    53
+   ]
+  },
+  {
+   "id": 153,
+   "title": "Find Minimum in Rotated Sorted Array",
+   "tier": 2,
+   "patterns": [
+    "binary-search"
+   ],
+   "twist": "Compare mid with the right end",
+   "cousins": [
+    33
+   ]
+  },
+  {
+   "id": 155,
+   "title": "Min Stack",
+   "tier": 2,
+   "patterns": [
+    "stack"
+   ],
+   "twist": "Store the running minimum alongside each value"
+  },
+  {
+   "id": 167,
+   "title": "Two Sum II - Input Array Is Sorted",
+   "tier": 1,
+   "patterns": [
+    "two-pointers"
+   ],
+   "twist": "Sortedness removes the need for a map",
+   "cousins": [
+    1
+   ]
+  },
+  {
+   "id": 190,
+   "title": "Reverse Bits",
+   "tier": 1,
+   "patterns": [
+    "bit-manipulation"
+   ]
+  },
+  {
+   "id": 191,
+   "title": "Number of 1 Bits",
+   "tier": 1,
+   "patterns": [
+    "bit-manipulation"
+   ]
+  },
+  {
+   "id": 198,
+   "title": "House Robber",
+   "tier": 2,
+   "patterns": [
+    "dp-1d"
+   ],
+   "twist": "Take or skip; depends on the previous two states"
+  },
+  {
+   "id": 199,
+   "title": "Binary Tree Right Side View",
+   "tier": 2,
+   "patterns": [
+    "bfs"
+   ],
+   "twist": "The last node of each level",
+   "cousins": [
+    102
+   ]
+  },
+  {
+   "id": 200,
+   "title": "Number of Islands",
+   "tier": 1,
+   "patterns": [
+    "graph-dfs",
+    "bfs"
+   ],
+   "cousins": [
+    695
+   ]
+  },
+  {
+   "id": 202,
+   "title": "Happy Number",
+   "tier": 1,
+   "patterns": [
+    "fast-slow-pointers",
+    "frequency-hashmap"
+   ]
+  },
+  {
+   "id": 206,
+   "title": "Reverse Linked List",
+   "tier": 1,
+   "patterns": [
+    "linked-list"
+   ]
+  },
+  {
+   "id": 207,
+   "title": "Course Schedule",
+   "tier": 2,
+   "patterns": [
+    "topological-sort"
+   ],
+   "twist": "A cycle means impossible",
+   "cousins": [
+    210
+   ]
+  },
+  {
+   "id": 208,
+   "title": "Implement Trie (Prefix Tree)",
+   "tier": 2,
+   "patterns": [
+    "trie"
+   ]
+  },
+  {
+   "id": 209,
+   "title": "Minimum Size Subarray Sum",
+   "tier": 2,
+   "patterns": [
+    "sliding-window"
+   ],
+   "twist": "Works because all values are positive",
+   "cousins": [
+    560
+   ]
+  },
+  {
+   "id": 210,
+   "title": "Course Schedule II",
+   "tier": 2,
+   "patterns": [
+    "topological-sort"
+   ],
+   "twist": "Return the order, not just feasibility",
+   "cousins": [
+    207
+   ]
+  },
+  {
+   "id": 211,
+   "title": "Design Add and Search Words Data Structure",
+   "tier": 2,
+   "patterns": [
+    "trie"
+   ],
+   "twist": "A wildcard branches over all children",
+   "cousins": [
+    208
+   ]
+  },
+  {
+   "id": 212,
+   "title": "Word Search II",
+   "tier": 3,
+   "patterns": [
+    "trie",
+    "backtracking"
+   ],
+   "twist": "Prune trie branches once a word is found",
+   "cousins": [
+    79
+   ]
+  },
+  {
+   "id": 213,
+   "title": "House Robber II",
+   "tier": 2,
+   "patterns": [
+    "dp-1d"
+   ],
+   "twist": "Run the linear case twice on the two possible ranges",
+   "cousins": [
+    198
+   ]
+  },
+  {
+   "id": 215,
+   "title": "Kth Largest Element in an Array",
+   "tier": 2,
+   "patterns": [
+    "heap"
+   ],
+   "twist": "Heap of size k or quickselect",
+   "cousins": [
+    703
+   ]
+  },
+  {
+   "id": 217,
+   "title": "Contains Duplicate",
+   "tier": 1,
+   "patterns": [
+    "frequency-hashmap"
+   ]
+  },
+  {
+   "id": 226,
+   "title": "Invert Binary Tree",
+   "tier": 1,
+   "patterns": [
+    "tree-dfs"
+   ]
+  },
+  {
+   "id": 230,
+   "title": "Kth Smallest Element in a BST",
+   "tier": 2,
+   "patterns": [
+    "tree-dfs"
+   ],
+   "twist": "In-order traversal is sorted"
+  },
+  {
+   "id": 235,
+   "title": "Lowest Common Ancestor of a Binary Search Tree",
+   "tier": 1,
+   "patterns": [
+    "tree-dfs"
+   ],
+   "twist": "Use the BST ordering to choose a side"
+  },
+  {
+   "id": 238,
+   "title": "Product of Array Except Self",
+   "tier": 2,
+   "patterns": [
+    "matrix-simulation"
+   ],
+   "twist": "Prefix and suffix products, no division"
+  },
+  {
+   "id": 239,
+   "title": "Sliding Window Maximum",
+   "tier": 3,
+   "patterns": [
+    "monotonic-deque"
+   ],
+   "twist": "Evict from the back what the new value dominates"
+  },
+  {
+   "id": 242,
+   "title": "Valid Anagram",
+   "tier": 1,
+   "patterns": [
+    "frequency-hashmap"
+   ]
+  },
+  {
+   "id": 253,
+   "title": "Meeting Rooms II",
+   "tier": 2,
+   "patterns": [
+    "intervals",
+    "heap"
+   ]
+  },
+  {
+   "id": 268,
+   "title": "Missing Number",
+   "tier": 1,
+   "patterns": [
+    "bit-manipulation"
+   ]
+  },
+  {
+   "id": 283,
+   "title": "Move Zeroes",
+   "tier": 1,
+   "patterns": [
+    "two-pointers"
+   ]
+  },
+  {
+   "id": 287,
+   "title": "Find the Duplicate Number",
+   "tier": 2,
+   "patterns": [
+    "fast-slow-pointers"
+   ],
+   "twist": "Treat values as next pointers",
+   "cousins": [
+    141
+   ]
+  },
+  {
+   "id": 295,
+   "title": "Find Median from Data Stream",
+   "tier": 3,
+   "patterns": [
+    "heap"
+   ],
+   "twist": "Two heaps balanced by size"
+  },
+  {
+   "id": 297,
+   "title": "Serialize and Deserialize Binary Tree",
+   "tier": 3,
+   "patterns": [
+    "tree-dfs",
+    "bfs"
+   ],
+   "twist": "Mark nulls so the shape is recoverable"
+  },
+  {
+   "id": 300,
+   "title": "Longest Increasing Subsequence",
+   "tier": 2,
+   "patterns": [
+    "dp-1d",
+    "binary-search"
+   ],
+   "twist": "O(n log n) with a tails array"
+  },
+  {
+   "id": 309,
+   "title": "Best Time to Buy and Sell Stock with Cooldown",
+   "tier": 3,
+   "patterns": [
+    "dp-1d"
+   ],
+   "twist": "A small state machine"
+  },
+  {
+   "id": 322,
+   "title": "Coin Change",
+   "tier": 2,
+   "patterns": [
+    "dp-1d"
+   ],
+   "twist": "Unbounded choices; minimise the coin count"
+  },
+  {
+   "id": 332,
+   "title": "Reconstruct Itinerary",
+   "tier": 3,
+   "patterns": [
+    "graph-dfs"
+   ],
+   "twist": "Hierholzer's algorithm on an Eulerian path"
+  },
+  {
+   "id": 338,
+   "title": "Counting Bits",
+   "tier": 1,
+   "patterns": [
+    "bit-manipulation",
+    "dp-1d"
+   ]
+  },
+  {
+   "id": 347,
+   "title": "Top K Frequent Elements",
+   "tier": 2,
+   "patterns": [
+    "frequency-hashmap",
+    "heap"
+   ],
+   "twist": "Bucket by frequency beats a heap at O(n)",
+   "cousins": [
+    215,
+    973
+   ]
+  },
+  {
+   "id": 355,
+   "title": "Design Twitter",
+   "tier": 3,
+   "patterns": [
+    "heap"
+   ],
+   "twist": "Merge the latest posts of followed users",
+   "cousins": [
+    23
+   ]
+  },
+  {
+   "id": 371,
+   "title": "Sum of Two Integers",
+   "tier": 2,
+   "patterns": [
+    "bit-manipulation"
+   ]
+  },
+  {
+   "id": 416,
+   "title": "Partition Equal Subset Sum",
+   "tier": 2,
+   "patterns": [
+    "dp-1d"
+   ],
+   "twist": "A subset-sum reachability table"
+  },
+  {
+   "id": 417,
+   "title": "Pacific Atlantic Water Flow",
+   "tier": 2,
+   "patterns": [
+    "graph-dfs"
+   ],
+   "twist": "Search from the oceans inwards"
+  },
+  {
+   "id": 424,
+   "title": "Longest Repeating Character Replacement",
+   "tier": 2,
+   "patterns": [
+    "sliding-window"
+   ],
+   "twist": "The window is valid while length minus max frequency is at most k",
+   "cousins": [
+    3
+   ]
+  },
+  {
+   "id": 435,
+   "title": "Non-overlapping Intervals",
+   "tier": 2,
+   "patterns": [
+    "intervals",
+    "greedy"
+   ],
+   "twist": "Keep the earliest finishing interval"
+  },
+  {
+   "id": 494,
+   "title": "Target Sum",
+   "tier": 2,
+   "patterns": [
+    "dp-2d"
+   ],
+   "twist": "Convert to a subset-sum count",
+   "cousins": [
+    416
+   ]
+  },
+  {
+   "id": 496,
+   "title": "Next Greater Element I",
+   "tier": 1,
+   "patterns": [
+    "monotonic-stack"
+   ],
+   "cousins": [
+    739
+   ]
+  },
+  {
+   "id": 518,
+   "title": "Coin Change II",
+   "tier": 2,
+   "patterns": [
+    "dp-2d"
+   ],
+   "twist": "Count combinations, so loop coins on the outside",
+   "cousins": [
+    322
+   ]
+  },
+  {
+   "id": 525,
+   "title": "Contiguous Array",
+   "tier": 2,
+   "patterns": [
+    "prefix-sum-hashmap"
+   ],
+   "twist": "Map 0 to -1 to turn it into a sum problem",
+   "cousins": [
+    560
+   ]
+  },
+  {
+   "id": 543,
+   "title": "Diameter of Binary Tree",
+   "tier": 2,
+   "patterns": [
+    "tree-dfs"
+   ],
+   "twist": "Return height, update the best diameter globally",
+   "cousins": [
+    124
+   ]
+  },
+  {
+   "id": 560,
+   "title": "Subarray Sum Equals K",
+   "tier": 2,
+   "patterns": [
+    "prefix-sum-hashmap"
+   ],
+   "twist": "Negatives are why a window fails here",
+   "cousins": [
+    209
+   ]
+  },
+  {
+   "id": 567,
+   "title": "Permutation in String",
+   "tier": 2,
+   "patterns": [
+    "sliding-window"
+   ],
+   "twist": "Fixed-size window comparing frequency maps",
+   "cousins": [
+    76
+   ]
+  },
+  {
+   "id": 572,
+   "title": "Subtree of Another Tree",
+   "tier": 2,
+   "patterns": [
+    "tree-dfs"
+   ],
+   "cousins": [
+    100
+   ]
+  },
+  {
+   "id": 621,
+   "title": "Task Scheduler",
+   "tier": 2,
+   "patterns": [
+    "heap",
+    "greedy"
+   ],
+   "twist": "The most frequent task decides the frame"
+  },
+  {
+   "id": 647,
+   "title": "Palindromic Substrings",
+   "tier": 2,
+   "patterns": [
+    "dp-2d",
+    "two-pointers"
+   ],
+   "cousins": [
+    5
+   ]
+  },
+  {
+   "id": 678,
+   "title": "Valid Parenthesis String",
+   "tier": 3,
+   "patterns": [
+    "greedy"
+   ],
+   "twist": "Track the range of possible open counts"
+  },
+  {
+   "id": 684,
+   "title": "Redundant Connection",
+   "tier": 2,
+   "patterns": [
+    "union-find"
+   ],
+   "twist": "The first edge joining two already-connected nodes"
+  },
+  {
+   "id": 695,
+   "title": "Max Area of Island",
+   "tier": 1,
+   "patterns": [
+    "graph-dfs"
+   ],
+   "cousins": [
+    200
+   ]
+  },
+  {
+   "id": 703,
+   "title": "Kth Largest Element in a Stream",
+   "tier": 1,
+   "patterns": [
+    "heap"
+   ],
+   "twist": "A min-heap of size k"
+  },
+  {
+   "id": 704,
+   "title": "Binary Search",
+   "tier": 1,
+   "patterns": [
+    "binary-search"
+   ]
+  },
+  {
+   "id": 739,
+   "title": "Daily Temperatures",
+   "tier": 2,
+   "patterns": [
+    "monotonic-stack"
+   ],
+   "twist": "Store indices, not values",
+   "cousins": [
+    496
+   ]
+  },
+  {
+   "id": 743,
+   "title": "Network Delay Time",
+   "tier": 3,
+   "patterns": [
+    "dijkstra"
+   ],
+   "twist": "The answer is the largest shortest distance"
+  },
+  {
+   "id": 746,
+   "title": "Min Cost Climbing Stairs",
+   "tier": 1,
+   "patterns": [
+    "dp-1d"
+   ],
+   "cousins": [
+    70
+   ]
+  },
+  {
+   "id": 763,
+   "title": "Partition Labels",
+   "tier": 2,
+   "patterns": [
+    "greedy"
+   ],
+   "twist": "Last occurrence of each letter"
+  },
+  {
+   "id": 778,
+   "title": "Swim in Rising Water",
+   "tier": 3,
+   "patterns": [
+    "dijkstra",
+    "binary-search-on-answer"
+   ],
+   "twist": "Minimise the maximum along a path"
+  },
+  {
+   "id": 787,
+   "title": "Cheapest Flights Within K Stops",
+   "tier": 3,
+   "patterns": [
+    "dijkstra",
+    "dp-2d"
+   ],
+   "twist": "The stop limit changes the state"
+  },
+  {
+   "id": 846,
+   "title": "Hand of Straights",
+   "tier": 2,
+   "patterns": [
+    "greedy",
+    "heap"
+   ]
+  },
+  {
+   "id": 853,
+   "title": "Car Fleet",
+   "tier": 2,
+   "patterns": [
+    "monotonic-stack",
+    "greedy"
+   ],
+   "twist": "Sort by position and compare arrival times"
+  },
+  {
+   "id": 875,
+   "title": "Koko Eating Bananas",
+   "tier": 2,
+   "patterns": [
+    "binary-search-on-answer"
+   ],
+   "twist": "Search the speed, not the piles",
+   "cousins": [
+    1011
+   ]
+  },
+  {
+   "id": 901,
+   "title": "Online Stock Span",
+   "tier": 2,
+   "patterns": [
+    "monotonic-stack"
+   ]
+  },
+  {
+   "id": 973,
+   "title": "K Closest Points to Origin",
+   "tier": 2,
+   "patterns": [
+    "heap"
+   ],
+   "twist": "Compare squared distances",
+   "cousins": [
+    215
+   ]
+  },
+  {
+   "id": 974,
+   "title": "Subarray Sums Divisible by K",
+   "tier": 3,
+   "patterns": [
+    "prefix-sum-hashmap"
+   ],
+   "twist": "Normalise negative remainders",
+   "cousins": [
+    560
+   ]
+  },
+  {
+   "id": 981,
+   "title": "Time Based Key-Value Store",
+   "tier": 2,
+   "patterns": [
+    "binary-search"
+   ],
+   "twist": "Timestamps arrive in increasing order"
+  },
+  {
+   "id": 994,
+   "title": "Rotting Oranges",
+   "tier": 2,
+   "patterns": [
+    "bfs"
+   ],
+   "twist": "Multi-source BFS counting levels"
+  },
+  {
+   "id": 1011,
+   "title": "Capacity To Ship Packages Within D Days",
+   "tier": 2,
+   "patterns": [
+    "binary-search-on-answer"
+   ],
+   "twist": "Same shape as Koko Eating Bananas",
+   "cousins": [
+    875
+   ]
+  },
+  {
+   "id": 1046,
+   "title": "Last Stone Weight",
+   "tier": 1,
+   "patterns": [
+    "heap"
+   ]
+  },
+  {
+   "id": 1143,
+   "title": "Longest Common Subsequence",
+   "tier": 2,
+   "patterns": [
+    "dp-2d"
+   ],
+   "twist": "Match extends the diagonal, otherwise take the best neighbour",
+   "cousins": [
+    72
+   ]
+  },
+  {
+   "id": 1448,
+   "title": "Count Good Nodes in Binary Tree",
+   "tier": 2,
+   "patterns": [
+    "tree-dfs"
+   ],
+   "twist": "Carry the maximum seen on the path"
+  },
+  {
+   "id": 1584,
+   "title": "Min Cost to Connect All Points",
+   "tier": 3,
+   "patterns": [
+    "union-find",
+    "heap"
+   ],
+   "twist": "Minimum spanning tree"
+  },
+  {
+   "id": 1631,
+   "title": "Path With Minimum Effort",
+   "tier": 3,
+   "patterns": [
+    "dijkstra"
+   ],
+   "twist": "Minimise the maximum step"
+  }
+ ]
+}

@@ -1,0 +1,57 @@
+name: Live eval (manual)
+on:
+  workflow_dispatch:
+    inputs:
+      provider:
+        description: "Provider (anthropic or openai)"
+        type: choice
+        options: [anthropic, openai]
+        default: anthropic
+      model:
+        description: "Model id to evaluate"
+        required: true
+      runs:
+        description: "Runs per case (1-10)"
+        default: "3"
+      split:
+        description: "Eval split (dev, holdout, all)"
+        type: choice
+        options: [holdout, dev, all]
+        default: holdout
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: skills/leetcode-intelligence
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run behavioural evals against a real model
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          EVAL_PROVIDER: ${{ inputs.provider }}
+          EVAL_MODEL: ${{ inputs.model }}
+          EVAL_RUNS: ${{ inputs.runs }}
+          EVAL_SPLIT: ${{ inputs.split }}
+        run: |
+          if ! [[ "$EVAL_RUNS" =~ ^[1-9][0-9]?$ ]] || [ "$EVAL_RUNS" -gt 10 ]; then
+            echo "Invalid runs count (expected 1..10): $EVAL_RUNS" >&2
+            exit 1
+          fi
+          python scripts/eval_runner.py --provider "$EVAL_PROVIDER" --model "$EVAL_MODEL" --runs "$EVAL_RUNS" --split "$EVAL_SPLIT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: skills/leetcode-intelligence/evals/results/
+          retention-days: 7

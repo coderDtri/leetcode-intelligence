@@ -1,0 +1,269 @@
+{
+ "schema_version": "1.0.0",
+ "patterns": {
+  "frequency-hashmap": {
+   "name": "Hash map / frequency counting",
+   "prerequisites": [],
+   "signal": "Need to find, count or de-duplicate by value; a complement or repeat must be detected in one pass",
+   "invariant": "The map always describes exactly the elements seen so far",
+   "rule_out": "Fails when memory is tight or order matters; then sort or use two pointers",
+   "pitfall": "Inserting before checking (pairs an element with itself) or ignoring duplicates",
+   "tier": 1
+  },
+  "prefix-sum-hashmap": {
+   "name": "Prefix sums + hash map",
+   "prerequisites": [
+    "frequency-hashmap"
+   ],
+   "signal": "Count or find subarrays with a target sum or property; negatives rule out a window",
+   "invariant": "sum(i..j) = prefix[j] - prefix[i-1], so a map of earlier prefixes answers every right end",
+   "rule_out": "Window methods break on negatives; use this instead",
+   "pitfall": "Forgetting the empty prefix {0: 1}",
+   "tier": 2
+  },
+  "two-pointers": {
+   "name": "Two pointers",
+   "prerequisites": [],
+   "signal": "Sorted data or a pair/triple condition where moving an end changes the value predictably",
+   "invariant": "Each pointer move discards candidates that provably cannot be part of an answer",
+   "rule_out": "Needs monotonic structure; unsorted data needs a map or a sort first",
+   "pitfall": "Moving the wrong pointer, or skipping duplicates incorrectly",
+   "tier": 1
+  },
+  "sliding-window": {
+   "name": "Sliding window",
+   "prerequisites": [
+    "two-pointers",
+    "frequency-hashmap"
+   ],
+   "signal": "Contiguous subarray or substring with a validity rule that only gets harder (or easier) as the window grows",
+   "invariant": "The window [l..r] is the longest or shortest span that still satisfies the rule at each r",
+   "rule_out": "Breaks when values can be negative; use prefix sums instead",
+   "pitfall": "Shrinking too little, or updating the answer at the wrong moment",
+   "tier": 2
+  },
+  "monotonic-deque": {
+   "name": "Monotonic deque",
+   "prerequisites": [
+    "sliding-window"
+   ],
+   "signal": "Sliding-window maximum or minimum in O(n)",
+   "invariant": "The deque holds indices whose values are strictly ordered; dominated candidates are evicted",
+   "rule_out": "A heap works but costs log n and needs lazy deletion",
+   "pitfall": "Not evicting indices that left the window",
+   "tier": 3
+  },
+  "stack": {
+   "name": "Stack",
+   "prerequisites": [],
+   "signal": "Matching pairs, nesting, undo, or evaluating nested expressions",
+   "invariant": "The stack holds exactly the still-unresolved items, newest on top",
+   "rule_out": "Not for random access or when order of arrival is irrelevant",
+   "pitfall": "Popping from an empty stack or leaving unmatched items at the end",
+   "tier": 1
+  },
+  "monotonic-stack": {
+   "name": "Monotonic stack",
+   "prerequisites": [
+    "stack"
+   ],
+   "signal": "Next greater or smaller element, spans, histogram areas",
+   "invariant": "The stack stays sorted; a new element pops everything it dominates and resolves them",
+   "rule_out": "Only valid when 'next greater/smaller' is the real question",
+   "pitfall": "Strict versus non-strict comparison with equal values",
+   "tier": 2
+  },
+  "binary-search": {
+   "name": "Binary search",
+   "prerequisites": [],
+   "signal": "Sorted or rotated data, or any ordered predicate",
+   "invariant": "The answer always lies inside [lo, hi]; each step halves it",
+   "rule_out": "Needs an ordering or a monotonic predicate",
+   "pitfall": "Off-by-one on bounds and infinite loops from mid rounding",
+   "tier": 1
+  },
+  "binary-search-on-answer": {
+   "name": "Binary search on the answer",
+   "prerequisites": [
+    "binary-search"
+   ],
+   "signal": "Minimise a maximum or maximise a minimum, and checking one candidate answer is easy",
+   "invariant": "feasible(x) is monotonic, so the best value sits on the boundary",
+   "rule_out": "If feasibility is not monotonic this fails",
+   "pitfall": "Choosing the wrong search bounds or the wrong boundary side",
+   "tier": 2
+  },
+  "linked-list": {
+   "name": "Linked-list pointer work",
+   "prerequisites": [],
+   "signal": "In-place re-linking, reversal, merging",
+   "invariant": "Save the next pointer before overwriting any link",
+   "rule_out": "Arrays are simpler if in-place linking is not required",
+   "pitfall": "Losing the rest of the list or missing the null/dummy-node case",
+   "tier": 1
+  },
+  "fast-slow-pointers": {
+   "name": "Fast and slow pointers",
+   "prerequisites": [
+    "linked-list",
+    "two-pointers"
+   ],
+   "signal": "Cycle detection, middle of a list, or a functional graph with a repeat",
+   "invariant": "If a cycle exists, the fast pointer eventually catches the slow one",
+   "rule_out": "A visited set works at O(n) memory",
+   "pitfall": "Not checking fast and fast.next before stepping",
+   "tier": 2
+  },
+  "tree-dfs": {
+   "name": "Tree recursion (DFS)",
+   "prerequisites": [],
+   "signal": "Answer built from the answers of left and right subtrees",
+   "invariant": "Each call returns a summary of its subtree that the parent combines",
+   "rule_out": "Very deep trees may need an explicit stack",
+   "pitfall": "Mixing up what to return versus what to update globally",
+   "tier": 1
+  },
+  "bfs": {
+   "name": "Breadth-first search",
+   "prerequisites": [],
+   "signal": "Shortest path in an unweighted graph, level order, minimum steps",
+   "invariant": "Nodes leave the queue in non-decreasing distance order",
+   "rule_out": "Weighted edges need Dijkstra",
+   "pitfall": "Marking visited when popping instead of when pushing",
+   "tier": 1
+  },
+  "graph-dfs": {
+   "name": "Graph DFS / flood fill",
+   "prerequisites": [
+    "tree-dfs"
+   ],
+   "signal": "Connected components, reachability, flood fill on a grid",
+   "invariant": "Each node is entered once; visited marks prevent cycles",
+   "rule_out": "Shortest paths need BFS or Dijkstra",
+   "pitfall": "Not marking visited early or leaving the grid bounds unchecked",
+   "tier": 1
+  },
+  "topological-sort": {
+   "name": "Topological sort",
+   "prerequisites": [
+    "bfs",
+    "graph-dfs"
+   ],
+   "signal": "Ordering with dependencies; detect cycles in a directed graph",
+   "invariant": "A node is emitted only when all its prerequisites have been",
+   "rule_out": "Undirected graphs have no topological order",
+   "pitfall": "Building edges backwards or missing disconnected nodes",
+   "tier": 2
+  },
+  "union-find": {
+   "name": "Union-find",
+   "prerequisites": [
+    "graph-dfs"
+   ],
+   "signal": "Dynamic connectivity, grouping, detecting a redundant edge",
+   "invariant": "Each set has one root; find compresses paths and union merges roots",
+   "rule_out": "Static connectivity can use DFS",
+   "pitfall": "Forgetting to union the roots rather than the nodes",
+   "tier": 2
+  },
+  "dijkstra": {
+   "name": "Dijkstra / weighted shortest path",
+   "prerequisites": [
+    "bfs",
+    "heap"
+   ],
+   "signal": "Shortest path with non-negative weights",
+   "invariant": "The popped node has its final distance",
+   "rule_out": "Negative weights need Bellman-Ford",
+   "pitfall": "Skipping the stale-entry check after popping",
+   "tier": 3
+  },
+  "heap": {
+   "name": "Heap / priority queue",
+   "prerequisites": [],
+   "signal": "Repeatedly need the smallest or largest, top-k, merging sorted streams",
+   "invariant": "The heap root is the current best candidate",
+   "rule_out": "A sort suffices when you need it only once",
+   "pitfall": "Using a max-heap where the language only offers a min-heap",
+   "tier": 2
+  },
+  "backtracking": {
+   "name": "Backtracking",
+   "prerequisites": [
+    "tree-dfs"
+   ],
+   "signal": "Generate all combinations, permutations or placements under constraints",
+   "invariant": "State after undoing a choice equals state before making it",
+   "rule_out": "If only a count or optimum is needed, try DP first",
+   "pitfall": "Forgetting to undo state or to copy the path when recording",
+   "tier": 2
+  },
+  "trie": {
+   "name": "Trie",
+   "prerequisites": [
+    "tree-dfs"
+   ],
+   "signal": "Many strings with shared prefixes, prefix queries, word search over a dictionary",
+   "invariant": "Each node stands for a unique prefix",
+   "rule_out": "A hash set is enough for exact membership only",
+   "pitfall": "Missing the end-of-word flag",
+   "tier": 2
+  },
+  "dp-1d": {
+   "name": "1-D dynamic programming",
+   "prerequisites": [],
+   "signal": "Choice at each step depends on a few earlier states; overlapping subproblems",
+   "invariant": "dp[i] summarises the best answer using the first i items",
+   "rule_out": "If choices have no overlap, plain recursion or greedy may do",
+   "pitfall": "Wrong base cases or an incomplete state definition",
+   "tier": 1
+  },
+  "dp-2d": {
+   "name": "2-D dynamic programming",
+   "prerequisites": [
+    "dp-1d"
+   ],
+   "signal": "Two sequences, a grid, or a state with two changing quantities",
+   "invariant": "dp[i][j] summarises the best answer for the first i of one input and j of the other",
+   "rule_out": "Often compressible to one row once the dependency direction is clear",
+   "pitfall": "Iterating in an order that reads cells not yet computed",
+   "tier": 3
+  },
+  "greedy": {
+   "name": "Greedy",
+   "prerequisites": [],
+   "signal": "A locally best choice that can be justified by an exchange argument",
+   "invariant": "After each step the partial solution can still extend to an optimal one",
+   "rule_out": "If no exchange argument exists, use DP",
+   "pitfall": "Picking a plausible rule without testing it on a counterexample",
+   "tier": 2
+  },
+  "intervals": {
+   "name": "Intervals",
+   "prerequisites": [],
+   "signal": "Merge, insert, schedule or count overlaps",
+   "invariant": "After sorting by start, only the last merged interval can overlap the next",
+   "rule_out": "Unsorted input must be sorted first",
+   "pitfall": "Treating touching endpoints inconsistently",
+   "tier": 2
+  },
+  "bit-manipulation": {
+   "name": "Bit manipulation",
+   "prerequisites": [],
+   "signal": "Parity, single elements among pairs, masks, powers of two",
+   "invariant": "XOR cancels pairs; AND with n-1 clears the lowest set bit",
+   "rule_out": "Readability suffers; use only when the structure is clear",
+   "pitfall": "Signed shift behaviour and integer width",
+   "tier": 2
+  },
+  "matrix-simulation": {
+   "name": "Matrix and simulation",
+   "prerequisites": [],
+   "signal": "In-place grid transforms, digit arithmetic, spiral walks",
+   "invariant": "A clear loop invariant on boundaries or carry",
+   "rule_out": "Extra memory makes it easy; in-place needs care",
+   "pitfall": "Updating cells that are still needed",
+   "tier": 1
+  }
+ }
+}

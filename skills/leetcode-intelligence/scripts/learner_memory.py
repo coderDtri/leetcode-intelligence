@@ -9,7 +9,7 @@ import os
 import re
 import sys
 import tempfile
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -34,10 +34,6 @@ PATTERN_BRIDGES: dict[str, list[tuple[str, str]]] = {
         (
             "frequency-hashmap",
             "Same complement lookup as Two Sum (`seen[target - x]`), shifting keys from raw values to running prefix sums plus `{0: 1}` empty-prefix initialization.",
-        ),
-        (
-            "two-sum",
-            "Same complement lookup (`curr - k` instead of `target - x`), over cumulative sums instead of single elements.",
         ),
         (
             "sliding-window",
@@ -76,7 +72,7 @@ PATTERN_BRIDGES: dict[str, list[tuple[str, str]]] = {
     ],
     "dp-1d": [
         (
-            "recursion-backtracking",
+            "backtracking",
             "Same choice tree, caching overlapping `(index)` subproblems into a 1D table so repeated states run once.",
         ),
         (
@@ -89,21 +85,11 @@ PATTERN_BRIDGES: dict[str, list[tuple[str, str]]] = {
             "dp-1d",
             "Adds a second state axis (e.g., second string index or remaining capacity), filling cell `(i, j)` from `(i-1, j)`, `(i, j-1)`, or `(i-1, j-1)`.",
         ),
-        (
-            "state-tables",
-            "Maps each subproblem directly onto a 2D state table with explicit base row/column and dependency arrows.",
-        ),
     ],
     "dijkstra": [
         (
             "bfs",
             "Same shortest-frontier expansion from source, swapping the unweighted FIFO queue for a min-heap plus stale-pop guard (`d > dist[u]`).",
-        ),
-    ],
-    "0-1-bfs": [
-        (
-            "bfs",
-            "Same shortest-path level expansion, pushing `0`-weight edges to deque front and `1`-weight edges to back.",
         ),
     ],
     "topological-sort": [
@@ -147,8 +133,8 @@ def normalize_modality(value: str, strict: bool = True) -> str:
     return norm
 
 
-def sanitize_single_line(value: Any) -> str:
-    return re.sub(r"[\r\n\x00]+", " ", str(value)).strip()
+def sanitize_single_line(value: Any, max_len: int = 240) -> str:
+    return re.sub(r"[\r\n\x00]+", " ", str(value)).strip()[:max_len]
 
 
 def validate_path(path: Path) -> Path:
@@ -156,17 +142,24 @@ def validate_path(path: Path) -> Path:
         raise ValueError("Path contains null byte")
     if not path.name or path.name in {".", ".."}:
         raise ValueError(f"Path must point to a JSON file, not a directory: {path}")
+    if path.is_symlink():
+        raise ValueError(f"Refusing symlink path: {path}")
     return path
 
 
 def default_profile() -> dict[str, Any]:
     return {
-        "schema_version": "3.0.0",
+        "schema_version": "4.0.0",
         "updated_at": utc_now(),
         "preferred_language": "unknown",
         "learning_modalities": ["notepad_steps", "flowcharts", "dry_run_tables", "ds_diagrams"],
         "notes": [],
         "patterns": {},
+        "attempts_log": [],
+        "calibration": [],
+        "mistakes": [],
+        "policy": {"code_reveal": "never"},
+        "solved_ids": [],
     }
 
 
@@ -186,7 +179,7 @@ def _validate_pattern_entry(name: str, meta: Any) -> dict[str, Any]:
     pitfalls = meta.get("pitfalls", [])
     if not isinstance(anchors, list) or not isinstance(pitfalls, list):
         raise ValueError(f"Pattern {name!r} anchors/pitfalls must be lists")
-    return {
+    out: dict[str, Any] = {
         "level": lvl,
         "depth": depth,
         "ease": ease,
@@ -194,6 +187,33 @@ def _validate_pattern_entry(name: str, meta: Any) -> dict[str, Any]:
         "pitfalls": [c for p in pitfalls if (c := sanitize_single_line(p))],
         "updated_at": str(meta.get("updated_at") or utc_now()),
     }
+    for key in ("attempts", "solves", "revealed", "streak", "interval_days"):
+        if key in meta:
+            v = meta[key]
+            if isinstance(v, bool) or not isinstance(v, int) or v < 0:
+                raise ValueError(f"Pattern {name!r} has invalid {key!r}: {v!r}")
+            out[key] = v
+    if "ease_factor" in meta:
+        ef = meta["ease_factor"]
+        if isinstance(ef, bool) or not isinstance(ef, (int, float)) or not 1.3 <= ef <= 3.5:
+            raise ValueError(f"Pattern {name!r} has invalid 'ease_factor': {ef!r}")
+        out["ease_factor"] = float(ef)
+    for key in ("last_seen", "next_review"):
+        if meta.get(key) is not None:
+            val = str(meta[key])
+            try:
+                date.fromisoformat(val)
+            except ValueError as exc:
+                raise ValueError(f"Pattern {name!r} has invalid {key!r}: {val!r}") from exc
+            out[key] = val
+    if "reveal_capped" in meta:
+        if not isinstance(meta["reveal_capped"], bool):
+            raise ValueError(f"Pattern {name!r} has invalid 'reveal_capped': {meta['reveal_capped']!r}")
+        out["reveal_capped"] = meta["reveal_capped"]
+    return out
+
+
+ALLOWED_PROFILE_KEYS = frozenset(default_profile().keys())
 
 
 def load_profile(path: Path, create_if_missing: bool = False) -> dict[str, Any]:
@@ -211,15 +231,36 @@ def load_profile(path: Path, create_if_missing: bool = False) -> dict[str, Any]:
     if not isinstance(data, dict):
         raise ValueError(f"Learner memory root must be a JSON object in {path}")
     profile = default_profile()
-    profile.update(data)
+    for key in ALLOWED_PROFILE_KEYS:
+        if key in data:
+            profile[key] = data[key]
+    old_version = str(data.get("schema_version", "")) or None
+    current_version = default_profile()["schema_version"]
+    if old_version is not None and old_version != current_version:
+        profile["_migrated_from"] = old_version
+    profile["schema_version"] = current_version
+    for key in ("attempts_log", "calibration", "mistakes"):
+        if not isinstance(profile.get(key), list) or any(not isinstance(item, dict) for item in profile[key]):
+            raise ValueError(f"'{key}' must be a list of objects in {path}")
     raw_patterns = profile.get("patterns")
     if not isinstance(raw_patterns, dict):
         raise ValueError(f"'patterns' must be a JSON object in {path}")
     profile["patterns"] = {str(k): _validate_pattern_entry(str(k), v) for k, v in raw_patterns.items()}
     if not isinstance(profile.get("learning_modalities"), list):
         raise ValueError(f"'learning_modalities' must be a list in {path}")
+    profile["learning_modalities"] = [normalize_modality(str(m), strict=True) for m in profile["learning_modalities"]]
     if not isinstance(profile.get("notes"), list):
         raise ValueError(f"'notes' must be a list in {path}")
+    profile["notes"] = [c for n in profile["notes"][:20] if (c := sanitize_single_line(n))]
+    if not isinstance(profile.get("policy"), dict):
+        raise ValueError(f"'policy' must be a JSON object in {path}")
+    cr = profile["policy"].get("code_reveal", "never")
+    if cr not in ("never", "after_solve"):
+        raise ValueError(f"Invalid policy.code_reveal {cr!r} in {path}")
+    profile["policy"] = {"code_reveal": cr}
+    if not isinstance(profile.get("solved_ids"), list) or any(isinstance(i, bool) or not isinstance(i, int) or i <= 0 for i in profile["solved_ids"]):
+        raise ValueError(f"'solved_ids' must be a list of positive integers in {path}")
+    profile["preferred_language"] = sanitize_single_line(profile.get("preferred_language", "unknown"), max_len=32).lower() or "unknown"
     return profile
 
 
@@ -227,10 +268,16 @@ def save_profile(path: Path, profile: dict[str, Any]) -> None:
     validate_path(path)
     profile["updated_at"] = utc_now()
     path.parent.mkdir(parents=True, exist_ok=True)
+    migrated_from = profile.pop("_migrated_from", None)
+    if migrated_from and path.exists():
+        safe_ver = re.sub(r"[^A-Za-z0-9._-]", "_", str(migrated_from))
+        backup = path.with_name(path.name + f".bak-v{safe_ver}")
+        if not backup.exists() and not backup.is_symlink():
+            backup.write_bytes(path.read_bytes())
     fd, tmp_name = tempfile.mkstemp(prefix=f".{path.stem}_", suffix=".tmp", dir=str(path.parent))
     tmp_path = Path(tmp_name)
     try:
-        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
             handle.write(json.dumps(profile, indent=2, sort_keys=False) + "\n")
         tmp_path.replace(path)
     except Exception:
@@ -322,9 +369,11 @@ def export_state_block(profile: dict[str, Any], problem: str = "none", pattern: 
     for name, meta in sorted(patterns.items()):
         if isinstance(meta, dict):
             for pit in meta.get("pitfalls", []):
-                pitfalls.append(f"{name}={sanitize_single_line(pit)}")
+                clean_pit = sanitize_single_line(pit).replace(";", ",").replace("=", ":")
+                pitfalls.append(f"{name}={clean_pit}")
             for anc in meta.get("anchors", []):
-                anchors.append(f"{name}={sanitize_single_line(anc)}")
+                clean_anc = sanitize_single_line(anc).replace(";", ",").replace("=", ":")
+                anchors.append(f"{name}={clean_anc}")
 
     lines = [
         "LEETCODE_INTELLIGENCE_STATE",
@@ -352,16 +401,16 @@ def import_state_block(profile: dict[str, Any], block_text: str) -> dict[str, An
         key, val = line.split(":", 1)
         fields[key.strip().lower()] = val.strip()
 
-    lang = fields.get("language", "").strip().lower()
-    if lang and lang != "unknown":
-        profile["preferred_language"] = sanitize_single_line(lang)
+    lang = sanitize_single_line(fields.get("language", ""), max_len=32).lower()
+    if lang and lang != "unknown" and re.fullmatch(r"[a-z0-9_+.#-]{1,24}", lang):
+        profile["preferred_language"] = lang
 
     styles_raw = fields.get("learning_style", "")
     if styles_raw and styles_raw.lower() != "none":
         parsed_styles: list[str] = []
         for item in styles_raw.split(","):
             if item.strip():
-                s = normalize_modality(item, strict=False)
+                s = normalize_modality(item, strict=True)
                 if s not in parsed_styles:
                     parsed_styles.append(s)
         if parsed_styles:
@@ -514,9 +563,9 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "set-prefs":
             profile = load_profile(args.file, create_if_missing=True)
             if args.language is not None:
-                lang = sanitize_single_line(args.language).lower()
-                if not lang:
-                    raise ValueError("--language cannot be empty")
+                lang = sanitize_single_line(args.language, max_len=32).lower()
+                if not lang or not re.fullmatch(r"[a-z0-9_+.#-]{1,24}", lang):
+                    raise ValueError(f"Invalid --language value: {args.language!r}")
                 profile["preferred_language"] = lang
             if args.styles is not None:
                 cleaned: list[str] = []
@@ -589,7 +638,11 @@ def main(argv: list[str] | None = None) -> int:
 
         if args.command == "import-state":
             profile = load_profile(args.file, create_if_missing=True)
-            text = args.state_file.read_text(encoding="utf-8") if args.state_file else str(args.text)
+            if args.state_file:
+                validate_path(args.state_file)
+                text = args.state_file.read_text(encoding="utf-8")
+            else:
+                text = str(args.text)
             updated = import_state_block(profile, text)
             save_profile(args.file, updated)
             print(json.dumps(updated, indent=2))

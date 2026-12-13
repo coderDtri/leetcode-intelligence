@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this skill in research or teaching, please cite it as below."
+title: "LeetCode Intelligence"
+type: software
+version: 4.0.0
+date-released: 2026-12-13
+license: MIT
+authors:
+  - name: "LeetCode Intelligence contributors"
+abstract: "An Agent Skill that coaches data-structure and algorithm problem solving with questions and graded hints, and never hands over solution code."
+keywords:
+  - agent-skills
+  - leetcode
+  - data-structures-and-algorithms
+  - coding-interview
+  - socratic-tutoring

@@ -70,6 +70,24 @@ learning_style: <comma-separated modalities, e.g. state_tables, flowcharts, note
 strong_patterns: <patterns understood deeply/easily>
 weak_patterns: <patterns needing extra visual/table scaffolding>
 pattern_levels: <comma-separated pattern:0-5 pairs>
+anchors: <optional semicolon-separated pattern=anchor pairs>
+policy: <optional code_reveal=never|after_solve>
 progress: <what the learner has derived or coded so far>
 gaps: <unresolved misconception, pitfall, or edge case>
 ```
+
+## 4. Progress, Review and Privacy (schema 4.0.0)
+
+`scripts/progress.py` extends the same profile file with spaced review and logs. Old 3.x files migrate on first save (a `.bak-v3.0.0` copy is kept).
+
+```bash
+python scripts/progress.py record-attempt --pattern sliding-window --outcome solved --hint-level 1 --explained-back --predicted "O(n)" --actual "O(n)"
+python scripts/progress.py due                    # patterns whose review date has arrived
+python scripts/progress.py stats                  # independence score, prediction accuracy, reveals, due count
+python scripts/progress.py log-mistake --pattern two-pointers --cause off-by-one --confirmed   # only after the learner agrees
+python scripts/progress.py set-policy --code-reveal never    # or after_solve
+python scripts/progress.py export-anki --out cards.tsv
+python scripts/progress.py forget --yes           # deletes the profile and its backups
+```
+
+Rules: a level goes up only for an unaided solve with an explain-back; a reveal caps that pattern at level 2 until a transfer check succeeds; never claim persistence unless a file was written.

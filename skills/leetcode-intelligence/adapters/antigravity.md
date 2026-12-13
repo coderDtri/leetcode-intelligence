@@ -16,7 +16,7 @@ Antigravity uses progressive disclosure: only `name` and `description` load init
 | Learner pattern memory | `run_command` (`scripts/learner_memory.py`) | Persist `.leetcode-intelligence/learner-memory.json` locally in workspace when authorized; never fabricate memory. |
 | Verified YouTube references | `tavily_search` / `search_web` | Search and verify real video titles/URLs before citing; warn before coding timestamps if coaching. |
 | Visual diagrams & animations | `scripts/render_visual.py`, `image-generator`, `figma` MCP, `manim-video` | Generate SVG/HTML animations via `render_visual.py` (stdlib); invoke `image-generator`/`figma` (`generate_diagram`)/`manim` only when verified active & authorized. |
-| Deep-mode independent checks | `invoke_subagent` (optional) | Use at most 1–2 subagents on genuinely hard/ambiguous problems; keep Quick & Standard inline. |
+| Complex multi-pattern checks | `invoke_subagent` (optional) | Use at most 1–2 subagents on genuinely hard/ambiguous problems; keep `quick`, `coach`, and `review` inline. |
 | Local code verification | `run_command` (sandboxed) | Run `scripts/run_local_test.py` ONLY on user-provided local files when requested; never run untrusted problem snippets. |
 | Session continuity | `save state` / `resume from:` | Use the stateless state block whenever workspace file persistence isn't used. |
 

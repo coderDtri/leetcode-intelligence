@@ -10,11 +10,13 @@ Place or symlink the folder in your universal skills directory:
 - **macOS / Linux:** `~/.agents/skills/leetcode-intelligence/`
 - **Project-scoped (team git repo):** `<repo-root>/.agents/skills/leetcode-intelligence/`
 
-On Windows from the export directory, run:
+Clone straight into the skills directory (the folder name must stay `leetcode-intelligence`):
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\install-leetcode-intelligence.ps1 -Targets agents,claude,codex,gemini,cursor,copilot
+```bash
+git clone https://github.com/<owner>/leetcode-intelligence ~/.agents/skills/leetcode-intelligence
 ```
+
+Or download `leetcode-intelligence-skill-<version>.zip` from the Releases page and unzip it into the same place.
 
 Once published to a Git repository, anyone can also install via:
 
@@ -30,7 +32,7 @@ npx skills add <owner/repo> --skill leetcode-intelligence -g -y
 | **Claude Code** | `~/.claude/skills/leetcode-intelligence/` or `.claude/skills/` | `/leetcode-intelligence` or auto-matched | [adapters/claude-code.md](adapters/claude-code.md) |
 | **OpenAI Codex** | `~/.agents/skills/leetcode-intelligence/` or `.agents/` | `$leetcode-intelligence` or `/skills` | [adapters/codex.md](adapters/codex.md) |
 | **Cursor IDE** | `~/.cursor/skills/leetcode-intelligence/` or `.cursor/skills/` | Auto-matched or `.cursor/rules/` | [adapters/cursor.md](adapters/cursor.md) |
-| **GitHub Copilot** | `~/.copilot/skills/leetcode-intelligence/` or `.agents/skills/` | Auto-matched in Copilot Chat / CLI | Copy folder via installer (`-Targets copilot`) |
+| **GitHub Copilot** | `~/.copilot/skills/leetcode-intelligence/` or `.agents/skills/` | Auto-matched in Copilot Chat / CLI | Copy or clone the folder there |
 | **Gemini CLI** | `~/.agents/skills/leetcode-intelligence/` or `~/.gemini/skills/` | `/skills` or auto-matched | [adapters/gemini.md](adapters/gemini.md) |
 | **Gemini Gems** | Gem Instructions (paste compact adapter) | Open your Gem | [adapters/gemini.md](adapters/gemini.md) |
 | **ChatGPT** | Skills picker, Custom GPT, or Custom Instructions | Select skill / start chat | [adapters/chatgpt.md](adapters/chatgpt.md) |
@@ -38,11 +40,18 @@ npx skills add <owner/repo> --skill leetcode-intelligence -g -y
 
 ## 2. Verify Installation Locally
 
-Run the bundled validator and test suite from the skill directory (use `python3` on macOS/Linux if `python` is not aliased):
+Run from the skill directory (use `python3` on macOS/Linux if `python` is not aliased):
 
 ```bash
+# On a runtime zip install (tests/test_*.py and evals/dev|holdout are omitted from the release zip):
+python scripts/validate_skill.py --runtime-only
+python scripts/problem_map.py validate
+
+# On a full git clone (runs all budgets, router, eval suite, and unit tests):
 python scripts/validate_skill.py
 python -m unittest discover -s tests -p "test_*.py" -v
 ```
 
-This verifies `SKILL.md` YAML frontmatter compliance, `name` vs. directory match, line/character budgets, zero Claude-only shell variable leaks, intact internal links, `tests/evals.json` structure, script syntax, compact adapter character budgets, and deterministic behavior of `learner_memory.py`, `render_visual.py`, and `run_local_test.py`.
+This verifies frontmatter compliance, the v4 budgets (120 lines, 1,500 estimated tokens, 600-character description, 150-line references, two files per mode), router and `MODE_FILES` consistency, duplicate-rule detection, data integrity, version sync, links, adapter snippet sizes, and (on a git clone) the full eval suite shape and unit tests.
+
+Optional: `python scripts/eval_runner.py --provider fixtures --no-write` replays authored reference responses through the graders (no model involved).

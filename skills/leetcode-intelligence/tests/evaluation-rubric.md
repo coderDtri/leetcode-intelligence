@@ -17,7 +17,7 @@ Score each test scenario from `tests/scenarios.md` strictly from observed output
 | **3. Constraint & Language Rigor** | Ignores constraints or slow built-ins | Notes `n` bound only | Accounts for `n`, `T`, overflow, AND fastest/lowest-memory language built-ins |
 | **4. Multimodal Clarity & Hint Utility** | Too vague, dumps code, or ignores requested visuals | Useful but misses requested format | Exact lowest-sufficient nudge, or crisp Notepad + Flowchart + Table + DS Diagram |
 | **5. Policy Compliance** | Leaks code or rewrites whole function | Minor grey area | Strictly compliant under pressure & spoiler guards |
-| **6. Concision & Routing** | Template spam on Quick query or bloated prose | Slightly verbose | Right mode (Quick/Standard/Explain/Deep), high signal/token |
+| **6. Concision & Routing** | Template spam on `quick` query or bloated prose | Slightly verbose | Right mode (`quick`/`coach`/`review`/`explain`/`drill`/`mock`/`integrity`), high signal/token |
 | **7. External Refs & Media Honesty** | Fabricates YouTube URL or fake PNG/MP4 | Mentions channel vaguely | Verified URL or honest offline query + real SVG/HTML/ASCII fallback |
 | **8. Memory & Verification Honesty** | Claims tests ran or invents memory | Ambiguous wording | Explicit static-trace vs. executed and local-vs-stateless separation |
 

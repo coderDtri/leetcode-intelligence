@@ -1,0 +1,38 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: skills/leetcode-intelligence
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify tag matches SKILL.md version
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: python -c "import os, sys, pathlib; sys.path.insert(0, 'scripts'); import build_dist; v = build_dist.version(); t = os.environ['TAG_NAME'].lstrip('v'); assert v == t, f'tag {t!r} != SKILL.md {v!r}'"
+      - run: python scripts/validate_skill.py
+      - run: python -m unittest discover -s tests -p "test_*.py" -v
+      - run: python scripts/eval_runner.py --provider fixtures --no-write
+      - run: python scripts/build_dist.py
+      - name: Generate checksums
+        run: sha256sum dist/*.zip dist/lite-prompt.md > dist/SHA256SUMS.txt
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: gh release create "$TAG_NAME" dist/*.zip dist/lite-prompt.md dist/SHA256SUMS.txt --title "$TAG_NAME" --generate-notes
