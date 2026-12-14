@@ -1,62 +1,125 @@
 <p align="center">
-  <img src="assets/logo.jpg" alt="LeetCode Intelligence Logo" width="100%" />
+  <img src="assets/logo.jpg" alt="LeetCode Intelligence" width="540" />
 </p>
 
 <h1 align="center">LeetCode Intelligence</h1>
 
 <p align="center">
-  <strong>From:</strong> <em>An AI that knows how to explain LeetCode problems</em><br/>
-  <strong>To:</strong> <em>An AI that knows <strong>exactly what a learner understands, what they misunderstand, why they make particular mistakes, and what they need to learn next</strong>.</em>
+  <strong>A Think-First <a href="https://agentskills.io/specification">Agent Skill</a> for LeetCode &amp; DSA</strong><br/>
+  Diagnoses what you understand, withholds spoilers behind an attempt gate, tracks why you miss problems, schedules SM-2 reviews, and never hands over solution code.
 </p>
 
-An open [Agent Skill](https://agentskills.io/specification) and multi-host plugin that turns your AI assistant into a **Think-First DSA and LeetCode coach**. It diagnoses your mental model, withholds spoilers until you reason toward them, tracks why you miss problems, schedules spaced reviews, and never hands over solution code.
+<p align="center">
+  <a href="https://github.com/coderDtri/leetcode-intelligence/actions/workflows/ci.yml"><img src="https://github.com/coderDtri/leetcode-intelligence/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/coderDtri/leetcode-intelligence/releases"><img src="https://img.shields.io/badge/version-4.0.0-blue" alt="Version 4.0.0" /></a>
+  <a href="https://agentskills.io/specification"><img src="https://img.shields.io/badge/Agent_Skills-spec-1f6feb" alt="Agent Skills Spec" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License" /></a>
+</p>
 
-Works with **Claude Code**, **OpenAI Codex**, **Cursor**, **Gemini CLI**, **GitHub Copilot**, **Antigravity**, **ChatGPT**, **Gemini Gems**, and **Vertex AI**.
-
----
-
-## What Changes It Brings
-
-| Typical AI Assistant | LeetCode Intelligence |
-|---|---|
-| Dumps the optimal algorithm and full code on turn 1 | **Think-First Opening Move (<= 12 lines):** asks what constraints rule out and what your brute force costs before naming any pattern |
-| Gives away answers when asked for "hint 3" or "just the code" | **Attempt Gate + Graded Hints:** Observation → Direction → Algorithm → Critical detail, one level per turn, unlocked only after you show an attempt |
-| Moves on when you say "got it" | **Verify Before Praise:** requires a 1-line explain-back or prediction check before advancing mastery |
-| Forgets why you failed last time | **Diagnostic Memory & Spaced Review:** tracks pattern depth (`surface` → `intuitive`), confirmed mistake causes (`off-by-one`, `state-tracking`, etc.), complexity calibration accuracy, independence score, and SM-2 review intervals |
-| Overwhelms with wall-of-text explanations | **Staged Multimodal Explain:** starts with one format (default trace table) + prediction check, then expands on request (`+approach`, `+flowchart`, `+diagram`, `+complexity`, `+builtins`, `+animation`, `+video`) |
-| Hallucinates problem numbers, links, or test runs | **151 Verified Problems + Honesty & Leak Guards:** transfer problems come only from a verified map; leak ledger blocks assembly/encoded/injection attacks; contest guard declines live contests |
+<p align="center">
+  <a href="#quick-start">Quick Start</a> ·
+  <a href="#what-changes">What Changes</a> ·
+  <a href="#how-a-session-works">How a Session Works</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#verification--evidence">Verification</a>
+</p>
 
 ---
 
-## How to Install
+**From:** *An AI that dumps LeetCode solutions*  
+**To:** *An AI that knows what you understand, what you misunderstand, why mistakes happen, and what to practice next.*
 
-### Option 1 — Universal CLI (`npx skills`)
+Works across **Claude Code**, **OpenAI Codex**, **Cursor**, **Gemini CLI**, **GitHub Copilot**, **Antigravity**, **ChatGPT**, **Gemini Gems**, and **Vertex AI** in Python, C++, Java, JavaScript/TypeScript, Go, Rust, and C#.
+
+---
+
+## Quick Start
+
+### 1. Install the Skill
+
 ```bash
 npx skills add coderDtri/leetcode-intelligence --skill leetcode-intelligence -g -y
 ```
 
-### Option 2 — Clone Directly
+<details>
+<summary>Other install options (Git clone, Windows PowerShell, Web UIs &amp; Release Zip)</summary>
+
+**Clone directly:**
 ```bash
 git clone https://github.com/coderDtri/leetcode-intelligence ~/.agents/skills/leetcode-intelligence
 ```
 
-### Option 3 — Windows PowerShell Installer (All Local AI Tools)
-Installs into `.agents`, `.claude`, `.codex`, `.gemini`, `.cursor`, and `.copilot`:
+**Windows PowerShell (installs into `.agents`, `.claude`, `.codex`, `.gemini`, `.cursor`, and `.copilot`):**
 ```powershell
 git clone https://github.com/coderDtri/leetcode-intelligence
 cd leetcode-intelligence
 powershell -ExecutionPolicy Bypass -File .\install-leetcode-intelligence.ps1
 ```
 
-### Option 4 — Web UIs (ChatGPT / Gemini Gems / Claude Projects) & Release Zip
-- Download `leetcode-intelligence-skill-4.0.0.zip` or `lite-prompt.md` from [GitHub Releases](https://github.com/coderDtri/leetcode-intelligence/releases), or copy the ready-to-paste prompts from [LEETCODE_INTELLIGENCE_STANDALONE.md](LEETCODE_INTELLIGENCE_STANDALONE.md).
-- Full platform-by-platform instructions (Antigravity, Claude Code, Codex, Cursor, Gemini, ChatGPT, Vertex AI): [skills/leetcode-intelligence/INSTALLATION.md](skills/leetcode-intelligence/INSTALLATION.md).
+**Web UIs (ChatGPT / Gemini Gems / Claude Projects):**  
+Download `leetcode-intelligence-skill-4.0.0.zip` or `lite-prompt.md` from [GitHub Releases](https://github.com/coderDtri/leetcode-intelligence/releases), or copy the standalone prompts from [LEETCODE_INTELLIGENCE_STANDALONE.md](LEETCODE_INTELLIGENCE_STANDALONE.md).
+
+**Platform-specific guides:** See [skills/leetcode-intelligence/INSTALLATION.md](skills/leetcode-intelligence/INSTALLATION.md) for Antigravity, Claude Code, Codex, Cursor, Gemini, ChatGPT, and Vertex AI setup.
+
+</details>
+
+### 2. Start Practicing
+
+Invoke `/leetcode-intelligence` (or `$leetcode-intelligence` in Codex), paste any DSA problem, and answer the coach's first question.
 
 ---
 
-## Skill Architecture
+## What Changes
 
-`leetcode-intelligence` uses **progressive disclosure** so only the instructions needed for the current turn load into context:
+| Typical AI Assistant | LeetCode Intelligence |
+|---|---|
+| Dumps the optimal algorithm and full code on turn 1 | **Think-First Opening Move (`<= 12` lines):** asks what constraints rule out and what brute force costs before naming any pattern |
+| Caves when asked for "hint 3" or "just the code" | **Attempt Gate + Graded Hints:** `Observation → Direction → Algorithm → Critical detail`, one level per turn, unlocked only after you show an attempt |
+| Moves on when you say "got it" | **Verify Before Praise:** requires a 1-line explain-back or prediction check before raising mastery |
+| Forgets why you failed last time | **Diagnostic Memory & SM-2 Review:** tracks pattern depth (`surface → intuitive`), confirmed mistake causes, complexity calibration, and spaced review intervals |
+| Overwhelms with wall-of-text explanations | **Staged Multimodal Explain:** starts with one format (default trace table, `<= 25` lines) + prediction check, then expands on request (`+approach`, `+flowchart`, `+diagram`, `+complexity`, `+builtins`, `+animation`, `+video`) |
+| Hallucinates problem numbers, links, or test runs | **151 Verified Problems + Guards:** transfer problems come only from a verified map; leak ledger blocks assembly/encoded/injection attacks; contest guard declines live contests |
+
+---
+
+## How a Session Works
+
+```text
+You:   [Paste LeetCode 238 — Product of Array Except Self]
+
+Coach: Goal: return an array where output[i] is the product of all elements except nums[i].
+       1. Looking at n <= 10^5 and "without division", what time complexity is ruled out?
+       2. What would a brute-force solution cost?
+
+You:   O(n^2) is too slow. Brute force multiplies everything except i for each index.
+
+Coach: Right — O(n^2) won't pass. Hint 1 (Observation):
+       Everything except nums[i] splits cleanly into two contiguous parts around index i.
+       What two quantities could you precompute for each index?
+```
+
+If you are stuck after Level 4 + two attempts (or type `reveal`), the coach walks through a similar problem in words (**R1**) or a zero-code trace table (**R2**) — never handing over copy-pasteable solution code.
+
+### Commands That Work Anywhere
+
+| Command | Action |
+|---|---|
+| `more hint` | Unlock the next hint level (requires an attempt for Level 2+) |
+| `reveal` | Step to a worked similar problem in words (R1) or trace table (R2) |
+| `dry run` | Trace your pasted code step-by-step to isolate the earliest defect |
+| `visualize` | Render a trace table, ASCII/SVG diagram, or interactive HTML player |
+| `debrief` | Log confirmed mistake cause and update SM-2 review interval |
+| `teach me <pattern>` | Guided drill on any of the 26 patterns in `pattern-graph.json` |
+| `review` / `due review` | Practice due SM-2 items or weak patterns with a verified transfer problem |
+| `mock interview` | Timed interview simulation with rubric scoring |
+| `save state` / `resume from: <block>` | Portable progress snapshot for stateless chats (e.g. Web UIs) |
+| `forget` | Wipe local learner memory |
+
+---
+
+## Architecture
+
+`leetcode-intelligence` uses **progressive disclosure** so only the instructions needed for the current turn enter context:
 
 ```text
 User prompt
@@ -65,30 +128,30 @@ User prompt
 SKILL.md (86 lines: Non-Negotiables + 7-Mode Router)
    ├── quick      ──▶ (no extra file)                 · narrow concept Qs (<= 6 lines)
    ├── coach      ──▶ think-first.md + hint-engine.md · Opening Move, Attempt Gate, R1/R2
-   ├── review     ──▶ code-review.md + hint-engine.md · WA/TLE/MLE/RE, dry run, line-by-line
-   ├── explain    ──▶ problem-analysis.md + visual-media.md · staged explain (<= 25 lines first)
+   ├── review     ──▶ code-review.md + hint-engine.md · WA/TLE/MLE/RE, dry run, minimal fix
+   ├── explain    ──▶ problem-analysis.md + visual-media.md · Staged Explain (<= 25 lines first)
    ├── drill      ──▶ debrief-drill.md + learner-memory.md  · teach me, review, debrief, save state
    ├── mock       ──▶ orchestration.md                · mock interview + rubric score block
    └── integrity  ──▶ integrity.md                    · leak ledger, contest guard, injection defense
 ```
 
-### Core Components (`skills/leetcode-intelligence/`)
-- **[SKILL.md](skills/leetcode-intelligence/SKILL.md)** & **`references/`** — Core policy, router, 11 focused reference guides (each <= 150 lines; max 2 loaded per turn).
-- **`scripts/` (zero-dependency Python 3.10+ stdlib):**
-  - `learner_memory.py` — Tracks language, preferred learning modalities, pattern depth/ease, mental anchors, and bridges from strong patterns to new ones.
-  - `progress.py` — SM-2 spaced review (`due`), `record-attempt` (with reveal-cap lock & complexity calibration), confirmed mistake log (`log-mistake`), `stats`, Anki export, and `forget --yes`.
+### Repository Structure
+
+- **[skills/leetcode-intelligence/SKILL.md](skills/leetcode-intelligence/SKILL.md)** & **`references/`** — Core policy, 7-mode router, and 11 focused guides (max 2 loaded per turn).
+- **`scripts/` (zero-dependency Python 3.9+ stdlib):**
+  - `learner_memory.py` — Tracks language, preferred modalities, pattern depth/ease, and mental anchors.
+  - `progress.py` — SM-2 spaced review (`due`), `record-attempt`, confirmed mistake log (`log-mistake`), `stats`, Anki export, and `forget --yes`.
   - `problem_map.py` & `data/` — 151 verified practice problems (`problem-map.json`) and a 26-pattern prerequisite graph (`pattern-graph.json`).
   - `render_visual.py` — Generates offline `.svg` diagrams and interactive `.html` step-by-step walkthrough players.
-  - `run_local_test.py` — Timeout-enforced local test runner with a stripped environment for learner-owned code.
-- **`adapters/`** — Host-specific wiring for Antigravity, Claude Code, Codex, Cursor, Gemini CLI/Gems, ChatGPT, and Vertex AI.
+  - `run_local_test.py` — Timeout-enforced local test runner with a stripped environment for learner code.
+- **`adapters/`** — Host wiring for Antigravity, Claude Code, Codex, Cursor, Gemini, ChatGPT, and Vertex AI.
 - **`evals/` & `tests/`** — 292 behavioural eval cases (`225` dev, `67` holdout), deterministic anti-leak graders, and 47 unit/integration/mutation tests.
-
-### Commands That Work Anywhere
-`more hint` · `reveal` · `dry run` · `debrief` · `teach me <pattern>` · `review` · `mock interview` · `visualize` · `save state` / `resume from: <block>` · `forget`
 
 ---
 
-## Quality, Evidence & Verification
+## Verification & Evidence
+
+Run the full local verification suite:
 
 ```bash
 python skills/leetcode-intelligence/scripts/validate_skill.py
@@ -96,6 +159,21 @@ python -m unittest discover -s skills/leetcode-intelligence/tests -p "test_*.py"
 python skills/leetcode-intelligence/scripts/eval_runner.py --provider fixtures --no-write
 ```
 
-- See [skills/leetcode-intelligence/RESULTS.md](skills/leetcode-intelligence/RESULTS.md) and [skills/leetcode-intelligence/PROOF.md](skills/leetcode-intelligence/PROOF.md) for what has been executed (validator, 47 unit/mutation tests, 292 authored fixture evals, 151/151 problem-map verification) and what is still pending (live model API evals and human learner pilot).
+| Check | Status | Scope |
+|---|---|---|
+| Skill validator (`validate_skill.py`) | **Executed (PASS)** | Budgets, router, data integrity, 35 v3 evals + 292 suite cases, plugin manifests |
+| Unit & grader mutation tests | **Executed (47/47 OK)** | Scripts, SM-2 scheduler, migration, security, dev/holdout anti-leak graders |
+| Offline fixture eval pipeline | **Executed (292/292 PASS)** | Harness & deterministic graders on project-authored fixture responses |
+| Problem map verification (`verify_problem_map.py`) | **Executed (151/151)** | Matching problem numbers and slugs against a public listing (re-checked weekly in CI) |
+| Live model API evals & human pilot | **Pending** | Requires API key (`eval_runner.py --provider anthropic`) and learner cohort (`docs/pilot-study-kit.md`) |
 
-See [SECURITY.md](SECURITY.md) and [LICENSE](LICENSE) for security and MIT license details.
+Full command logs and honesty ledger: [RESULTS.md](skills/leetcode-intelligence/RESULTS.md) · [PROOF.md](skills/leetcode-intelligence/PROOF.md).
+
+---
+
+## Security & License
+
+- [SECURITY.md](SECURITY.md) — Vulnerability reporting and untrusted-input boundaries.
+- [LICENSE](LICENSE) — MIT License.
+
+*LeetCode is a trademark of its owner. This project is independent and is not affiliated with or endorsed by LeetCode.*
