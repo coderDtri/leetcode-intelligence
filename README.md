@@ -119,8 +119,6 @@ If you are stuck after Level 4 + two attempts (or type `reveal`), the coach walk
 
 ## Live Animated Walkthroughs
 
-Full 11-slide interactive presentation & LinkedIn PDF carousel: **[leetcode-intelligence-linkedin.html](leetcode-intelligence-linkedin.html)**
-
 <p align="center">
   <strong>1. Think-First Coaching &amp; Attempt Gate (vs. Typical AI Code Dump)</strong><br/>
   <img src="assets/linkedin-demo-think-first.gif" alt="Think-First Coaching and Attempt Gate Demo" width="760" />
