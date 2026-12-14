@@ -117,6 +117,32 @@ If you are stuck after Level 4 + two attempts (or type `reveal`), the coach walk
 
 ---
 
+## Live Animated Walkthroughs
+
+Full 11-slide interactive presentation & LinkedIn PDF carousel: **[leetcode-intelligence-linkedin.html](leetcode-intelligence-linkedin.html)**
+
+<p align="center">
+  <strong>1. Think-First Coaching &amp; Attempt Gate (vs. Typical AI Code Dump)</strong><br/>
+  <img src="assets/linkedin-demo-think-first.gif" alt="Think-First Coaching and Attempt Gate Demo" width="760" />
+</p>
+
+<details>
+<summary>More animated demos: Interactive DSA Visualizer &amp; Diagnostic SM-2 Memory</summary>
+
+<p align="center">
+  <strong>2. Zero-Dependency Interactive DSA Step Player (<code>render_visual.py</code>)</strong><br/>
+  <img src="assets/linkedin-demo-visualizer.gif" alt="Interactive DSA Visualizer Demo" width="760" />
+</p>
+
+<p align="center">
+  <strong>3. Confirmed Mistake Logging &amp; SM-2 Spaced Review</strong><br/>
+  <img src="assets/linkedin-demo-memory-sm2.gif" alt="Diagnostic Memory and SM-2 Spaced Review Demo" width="760" />
+</p>
+
+</details>
+
+---
+
 ## Architecture
 
 `leetcode-intelligence` uses **progressive disclosure** so only the instructions needed for the current turn enter context:

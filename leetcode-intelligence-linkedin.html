@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeetCode Intelligence v4.0.0 — LinkedIn Developer Carousel &amp; Demo Deck</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style id="dynamicPrintPage">@page { size: 1280px 720px; margin: 0; }</style>
+  <style>
+    /* =====================================================================
+       PALETTE: OBSIDIAN CARBON + SIGNAL EMBER + VERIFIED EMERALD
+       Evaluated 10 dev-brand palettes; chosen for LinkedIn feed pop,
+       WCAG AA contrast (>= 6:1 on primary/focal text), and dark GIF framing.
+       ===================================================================== */
+    :root {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-2: #1f242d;
+      --border: rgba(255, 255, 255, 0.12);
+      --ui-border: #6b7385;
+      --accent: #ff5a1f;
+      --accent-soft: rgba(255, 90, 31, 0.14);
+      --pill-fg: #ff7a47;
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.14);
+      --warn: #fbbf24;
+      --text: #f8fafc;
+      --muted: #a1a9b8;
+
+      --title-size: clamp(1.6rem, 4.6vw, 3.75rem);
+      --h2-size: clamp(1.2rem, 3.1vw, 2.35rem);
+      --h3-size: clamp(0.88rem, 1.55vw, 1.2rem);
+      --body-size: clamp(0.74rem, 1.25vw, 1rem);
+      --small-size: clamp(0.68rem, 0.96vw, 0.84rem);
+
+      --slide-padding: clamp(0.9rem, 3.4vw, 3.1rem);
+      --content-gap: clamp(0.5rem, 1.6vw, 1.35rem);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* ===========================================
+       ACCESSIBILITY HELPERS & SKIP LINK
+       =========================================== */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: -120px;
+      left: 1rem;
+      z-index: 120;
+      background: var(--accent);
+      color: #0f1115;
+      font-weight: 700;
+      padding: 0.5rem 0.9rem;
+      border-radius: 6px;
+      text-decoration: none;
+    }
+    .skip-link:focus-visible { top: 0.75rem; }
+
+    .tool-btn:focus-visible,
+    .nav-dot:focus-visible,
+    .skip-link:focus-visible {
+      outline: 2px solid var(--text);
+      outline-offset: 3px;
+      box-shadow: 0 0 0 5px var(--accent);
+    }
+
+    /* ===========================================
+       VIEWPORT FITTING: MANDATORY BASE STYLES
+       =========================================== */
+    html, body {
+      height: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html {
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+    }
+
+    .slide {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: var(--bg);
+    }
+
+    /* Clipped backdrop prevents .ghost-num from expanding .slide.scrollHeight */
+    .slide-backdrop {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 1;
+      background-image:
+        radial-gradient(circle at 86% 16%, rgba(255, 90, 31, 0.14), transparent 44%),
+        radial-gradient(circle at 12% 88%, rgba(52, 211, 153, 0.06), transparent 36%),
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+    }
+
+    .ghost-num {
+      position: absolute;
+      right: clamp(0.8rem, 3vw, 2.5rem);
+      bottom: calc(-1 * clamp(0.45rem, 1.6vw, 1.4rem));
+      font-family: 'Archivo Black', sans-serif;
+      font-size: clamp(5.5rem, 17vw, 14rem);
+      line-height: 0.85;
+      color: rgba(255, 255, 255, 0.035);
+      user-select: none;
+    }
+
+    .slide-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      max-height: 100%;
+      overflow: hidden;
+      padding: var(--slide-padding);
+      padding-top: clamp(2.85rem, 5.5vh, 3.75rem);
+      position: relative;
+      z-index: 2;
+      gap: var(--content-gap);
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* ===========================================
+       LINKEDIN 4:5 PORTRAIT MODE (container-scaled)
+       =========================================== */
+    body.linkedin-portrait .slide {
+      align-items: center;
+      justify-content: center;
+    }
+
+    body.linkedin-portrait .slide-content {
+      container-type: inline-size;
+      width: min(92vw, 520px);
+      max-width: 520px;
+      height: min(88dvh, 650px);
+      max-height: 650px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: rgba(23, 26, 33, 0.72);
+      --slide-padding: clamp(0.9rem, 3.6cqw, 1.65rem);
+      --content-gap: clamp(0.42rem, 1.9cqw, 0.85rem);
+      --title-size: clamp(1.25rem, 6.2cqw, 2.2rem);
+      --h2-size: clamp(1.05rem, 4.6cqw, 1.65rem);
+      --h3-size: clamp(0.8rem, 2.9cqw, 1.02rem);
+      --body-size: clamp(0.7rem, 2.4cqw, 0.88rem);
+      --small-size: clamp(0.62rem, 1.85cqw, 0.74rem);
+      padding: var(--slide-padding);
+    }
+
+    body.linkedin-portrait .grid-2,
+    body.linkedin-portrait .grid-equal {
+      grid-template-columns: 1fr;
+    }
+
+    body.linkedin-portrait .grid-3,
+    body.linkedin-portrait .flow-track {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    body.linkedin-portrait .gif-frame img,
+    body.linkedin-portrait .gif-frame canvas {
+      max-height: 290px;
+    }
+
+    /* ===========================================
+       TYPOGRAPHY & CARDS
+       =========================================== */
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: var(--small-size);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    h1, h2 {
+      font-family: 'Archivo Black', sans-serif;
+      letter-spacing: -0.02em;
+      line-height: 0.98;
+    }
+
+    h1 { font-size: var(--title-size); }
+    h2 { font-size: var(--h2-size); }
+    h3 { font-size: var(--h3-size); font-weight: 700; line-height: 1.2; color: var(--text); }
+
+    p, li {
+      font-size: var(--body-size);
+      line-height: 1.46;
+      color: var(--muted);
+    }
+
+    strong { color: var(--text); }
+    code, pre {
+      font-family: 'JetBrains Mono', monospace;
+      overflow-wrap: anywhere;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(0.5rem, 1.3vw, 0.95rem);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: clamp(0.75rem, 2.2vw, 1.9rem);
+      align-items: center;
+    }
+
+    .grid-equal {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: clamp(0.65rem, 1.8vw, 1.3rem);
+    }
+
+    .flow-track {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(0.5rem, 1.2vw, 0.9rem);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: clamp(0.68rem, 1.6vw, 1.25rem);
+      max-height: min(74vh, 640px);
+    }
+
+    .focal-card {
+      background: var(--accent);
+      color: #0f1115;
+      border-radius: 14px;
+      padding: clamp(0.85rem, 2.1vw, 1.85rem);
+      max-height: min(74vh, 640px);
+      box-shadow: 0 22px 54px rgba(255, 90, 31, 0.25);
+    }
+    .focal-card * { color: #0f1115; }
+    .focal-card .kicker {
+      font-size: var(--small-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      opacity: 1;
+    }
+    .focal-card .stat {
+      font-family: 'Archivo Black', sans-serif;
+      font-size: clamp(1.65rem, 3.8vw, 3.1rem);
+      line-height: 1;
+      margin: 0.28rem 0;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: clamp(0.72rem, 0.96vw, 0.84rem);
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--pill-fg);
+      border: 1px solid rgba(255, 122, 71, 0.42);
+    }
+
+    .pill.ok {
+      background: var(--ok-soft);
+      color: var(--ok);
+      border-color: rgba(52, 211, 153, 0.42);
+    }
+
+    .pill.danger {
+      background: rgba(248, 113, 113, 0.15);
+      color: #fca5a5;
+      border-color: rgba(248, 113, 113, 0.4);
+    }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(0.35rem, 0.85vh, 0.72rem);
+    }
+
+    .bullet-list li {
+      position: relative;
+      padding-left: 1.1rem;
+    }
+
+    .bullet-list li::before {
+      content: "▪";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+    }
+
+    .focal-card .bullet-list li::before { color: #0f1115; }
+
+    /* Media / Animated GIF frames */
+    .gif-frame {
+      background: #090b0e;
+      border: 1px solid rgba(255, 90, 31, 0.45);
+      border-radius: 12px;
+      padding: 6px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .gif-stage {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .gif-frame img,
+    .gif-frame canvas {
+      width: 100%;
+      max-height: min(53vh, 430px);
+      object-fit: contain;
+      border-radius: 8px;
+      display: block;
+    }
+
+    .gif-frame canvas.hidden,
+    .gif-frame img.hidden {
+      display: none;
+    }
+
+    .gif-caption {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      padding: 6px 8px 2px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(0.62rem, 0.85vw, 0.75rem);
+      color: var(--muted);
+    }
+
+    .step-badge {
+      display: inline-block;
+      font-family: 'Archivo Black', sans-serif;
+      font-size: var(--small-size);
+      color: #0f1115;
+      background: var(--accent);
+      padding: 0.14rem 0.48rem;
+      border-radius: 4px;
+      margin-bottom: 0.35rem;
+    }
+
+    .pulse-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
+      animation: pulseRing 2s infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.65); }
+      70% { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+    }
+
+    .code-box {
+      background: #0a0c10;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 10px;
+      padding: clamp(0.65rem, 1.5vw, 1.1rem);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(0.66rem, 1.02vw, 0.85rem);
+      line-height: 1.48;
+      color: #e5e7eb;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 0.38rem 0;
+      border-bottom: 1px solid var(--border);
+      gap: 0.75rem;
+      font-size: var(--body-size);
+    }
+    .metric-row:last-child { border-bottom: none; }
+    .metric-val { font-weight: 700; color: var(--ok); white-space: nowrap; }
+    .metric-pending { font-weight: 700; color: var(--warn); white-space: nowrap; }
+
+    /* ===========================================
+       CHROME, TOOLBAR & NAVIGATION
+       =========================================== */
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      background: var(--accent);
+      width: 9.09%;
+      z-index: 60;
+      transition: width 0.25s ease;
+    }
+
+    .toolbar {
+      position: fixed;
+      top: clamp(0.5rem, 1.5vw, 1rem);
+      left: clamp(0.65rem, 2vw, 1.5rem);
+      z-index: 50;
+      display: flex;
+      gap: 0.38rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .tool-btn {
+      background: #171a21;
+      color: #cbd5e1;
+      border: 1px solid var(--ui-border);
+      border-radius: 6px;
+      min-height: 28px;
+      padding: 0.28rem 0.62rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(0.65rem, 0.85vw, 0.76rem);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tool-btn:hover, .tool-btn.active {
+      color: var(--text);
+      border-color: var(--accent);
+      background: rgba(255, 90, 31, 0.2);
+    }
+
+    .slide-counter {
+      position: fixed;
+      top: clamp(0.5rem, 1.5vw, 1rem);
+      right: clamp(0.65rem, 2vw, 1.5rem);
+      z-index: 50;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: var(--small-size);
+      color: var(--muted);
+      background: rgba(15, 17, 21, 0.85);
+      padding: 0.25rem 0.55rem;
+      border-radius: 6px;
+      border: 1px solid var(--ui-border);
+    }
+
+    .nav-dots {
+      position: fixed;
+      right: clamp(0.35rem, 1.2vw, 1rem);
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 0.14rem;
+      z-index: 50;
+    }
+
+    .nav-dot {
+      position: relative;
+      width: 24px;
+      height: 24px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .nav-dot::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 1.5px solid var(--muted);
+      background: transparent;
+      transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .nav-dot.active::after {
+      background: var(--accent);
+      border-color: var(--accent);
+      transform: scale(1.28);
+    }
+
+    .keyboard-hint {
+      position: fixed;
+      bottom: clamp(0.5rem, 1.4vw, 0.95rem);
+      right: clamp(0.65rem, 2vw, 1.5rem);
+      z-index: 50;
+      font-size: clamp(0.62rem, 0.85vw, 0.74rem);
+      color: var(--muted);
+    }
+
+    /* ===========================================
+       REVEAL ANIMATIONS
+       =========================================== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .slide.is-visible .reveal {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .slide.is-visible .reveal:nth-child(2) { transition-delay: 0.06s; }
+    .slide.is-visible .reveal:nth-child(3) { transition-delay: 0.12s; }
+    .slide.is-visible .reveal:nth-child(4) { transition-delay: 0.18s; }
+
+    /* ===========================================
+       RESPONSIVE BREAKPOINTS (MOBILE FIRST -> SHORT HEIGHT LAST)
+       =========================================== */
+    @media (max-width: 860px) {
+      .grid-2, .grid-equal { grid-template-columns: 1fr; }
+      .flow-track, .grid-3 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 600px) {
+      :root {
+        --title-size: clamp(1.28rem, 6vw, 2.05rem);
+        --h2-size: clamp(1.05rem, 4.6vw, 1.55rem);
+        --h3-size: clamp(0.8rem, 3.2vw, 0.98rem);
+        --body-size: clamp(0.68rem, 2.6vw, 0.86rem);
+        --small-size: clamp(0.62rem, 2.1vw, 0.74rem);
+        --slide-padding: clamp(0.75rem, 3.2vw, 1.25rem);
+        --content-gap: clamp(0.4rem, 1.5vw, 0.8rem);
+      }
+      .slide-content { padding-top: 3rem; }
+      .card { padding: 0.62rem 0.75rem; }
+      .focal-card { padding: 0.78rem 0.95rem; }
+      .nav-dots, .keyboard-hint { display: none; }
+      body.linkedin-portrait .slide-content {
+        width: 94vw;
+        height: 82dvh;
+      }
+    }
+
+    @media (max-height: 700px) {
+      :root {
+        --slide-padding: clamp(0.65rem, 2.4vw, 1.75rem);
+        --content-gap: clamp(0.4rem, 1.2vw, 0.85rem);
+        --title-size: clamp(1.3rem, 4vw, 2.6rem);
+        --h2-size: clamp(1.08rem, 2.7vw, 1.75rem);
+        --h3-size: clamp(0.82rem, 1.4vw, 1.05rem);
+      }
+      .focal-card .stat { font-size: clamp(1.45rem, 3.2vw, 2.4rem); }
+      .gif-frame img, .gif-frame canvas { max-height: min(44vh, 310px); }
+    }
+
+    @media (max-height: 600px) {
+      :root {
+        --slide-padding: clamp(0.48rem, 2vw, 1.15rem);
+        --content-gap: clamp(0.3rem, 0.9vw, 0.6rem);
+        --title-size: clamp(1.1rem, 3.4vw, 1.85rem);
+        --body-size: clamp(0.66rem, 1.05vw, 0.84rem);
+      }
+      .nav-dots, .keyboard-hint, .ghost-num { display: none; }
+      .gif-frame img, .gif-frame canvas { max-height: min(38vh, 220px); }
+    }
+
+    @media (max-height: 500px) {
+      :root {
+        --slide-padding: clamp(0.35rem, 1.5vw, 0.75rem);
+        --content-gap: clamp(0.24rem, 0.7vw, 0.45rem);
+        --title-size: clamp(1rem, 2.9vw, 1.45rem);
+        --h2-size: clamp(0.88rem, 2.1vw, 1.2rem);
+        --h3-size: clamp(0.74rem, 1.4vw, 0.92rem);
+        --body-size: clamp(0.62rem, 0.95vw, 0.78rem);
+      }
+      .slide-content { padding-top: 2.35rem; }
+      .card { padding: 0.45rem 0.65rem; }
+      .focal-card { padding: 0.55rem 0.8rem; }
+      .focal-card .stat { font-size: clamp(1.15rem, 2.4vw, 1.65rem); margin: 0.15rem 0; }
+      .bullet-list { gap: 0.22rem; }
+      .metric-row { padding: 0.22rem 0; }
+    }
+
+    /* Landscape phone: keep horizontal grids side-by-side so height stays < 375px */
+    @media (max-height: 500px) and (min-width: 520px) {
+      .grid-2, .grid-equal { grid-template-columns: repeat(2, 1fr); gap: 0.6rem; }
+      .grid-3 { grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+      .flow-track { grid-template-columns: repeat(4, 1fr); gap: 0.45rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition-duration: 0.01ms !important;
+        transition-delay: 0s !important;
+      }
+      .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      html { scroll-behavior: auto; }
+    }
+
+    /* ===========================================
+       LINKEDIN PDF EXPORT (@media print)
+       =========================================== */
+    @media print {
+      html, body {
+        height: auto;
+        overflow: visible;
+        scroll-snap-type: none;
+        background: var(--bg);
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .toolbar, .nav-dots, .keyboard-hint, .progress-bar, .slide-counter, .skip-link, .gif-toggle {
+        display: none !important;
+      }
+      .slide {
+        width: 1280px;
+        height: 720px;
+        page-break-after: always;
+        break-after: page;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      body.linkedin-portrait .slide {
+        width: 1080px;
+        height: 1350px;
+      }
+      body.linkedin-portrait .slide-content {
+        width: 100%;
+        max-width: 100%;
+        height: 100%;
+        max-height: 100%;
+        border: none;
+        border-radius: 0;
+        background: transparent;
+        --slide-padding: 56px;
+        --content-gap: 24px;
+        --title-size: 56px;
+        --h2-size: 40px;
+        --h3-size: 24px;
+        --body-size: 21px;
+        --small-size: 16px;
+      }
+      body.linkedin-portrait .gif-frame img,
+      body.linkedin-portrait .gif-frame canvas {
+        max-height: 680px;
+      }
+      .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#deck" class="skip-link">Skip to slides</a>
+  <div class="progress-bar" id="progressBar" aria-hidden="true"></div>
+  <header>
+    <div class="toolbar" role="toolbar" aria-label="View and export controls">
+      <button type="button" class="tool-btn active" id="modeWideBtn" aria-pressed="true">16:9 Deck</button>
+      <button type="button" class="tool-btn" id="modePortraitBtn" aria-pressed="false">4:5 LinkedIn</button>
+      <button type="button" class="tool-btn" id="printPdfBtn">Export PDF</button>
+    </div>
+    <div class="slide-counter" id="slideCounter" aria-hidden="true">01 / 11</div>
+    <div class="sr-only" id="liveAnnouncer" role="status" aria-live="polite" aria-atomic="true"></div>
+    <nav class="nav-dots" id="navDots" aria-label="Slide navigation"></nav>
+    <div class="keyboard-hint" aria-hidden="true">↑ ↓ / Space · 1–9</div>
+  </header>
+
+  <main id="deck">
+    <!-- SLIDE 01: HOOK & DEVELOPER CHALLENGE -->
+    <section class="slide is-visible" data-title="The Challenge" aria-labelledby="slide-01-title">
+      <div class="slide-backdrop" aria-hidden="true"><div class="ghost-num">01</div></div>
+      <div class="slide-content">
+        <div class="grid-2">
+          <div>
+            <h1 id="slide-01-title" class="reveal" style="margin: 0 0 0.75rem;">STOP COPY-PASTING<br />LEETCODE ANSWERS.</h1>
+            <p class="reveal">
+              Generic AI hands you optimal code on turn 1—and kills your problem-solving muscle. <strong>LeetCode Intelligence</strong> turns any AI assistant into a Socratic DSA coach that <strong>guides you to solve it yourself</strong>.
+            </p>
+          </div>
+          <aside class="focal-card reveal" aria-label="Developer challenge">
+            <div class="kicker">Your Next Hard Problem</div>
+            <div class="stat">SOLVE IT SOLO.</div>
+            <p><strong>Drop the LeetCode Hard you usually copy-paste from AI.</strong> Reason from the constraints, pass the attempt gate, and crack it step by step.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 02: TYPICAL AI VS LEETCODE INTELLIGENCE -->
+    <section class="slide" data-title="Why It Changes You" aria-labelledby="slide-02-title">
+      <div class="slide-backdrop" aria-hidden="true"><div class="ghost-num">02</div></div>
+      <div class="slide-content">
+        <div class="eyebrow reveal">02 · Breaking the Copy-Paste Habit</div>
+        <h2 id="slide-02-title" class="reveal">How It Changes How You Solve Problems</h2>
+        <div class="grid-equal reveal">
+          <div class="card">
+            <span class="pill danger" style="margin-bottom: 0.55rem;">Typical AI Assistant</span>
+            <ul class="bullet-list">
+              <li>Dumps optimal code on turn 1.</li>
+              <li>Caves under deadlines or role-play.</li>
+              <li>Advances blindly on "got it".</li>
+              <li>Forgets why you failed last week.</li>
+            </ul>
+          </div>
+          <div class="focal-card">
+            <div class="kicker">LeetCode Intelligence v4</div>
+            <h3 style="margin: 0.25rem 0 0.55rem;">Diagnoses Your Mental Model</h3>
+            <ul class="bullet-list">
+              <li><strong>Think-First (&le; 12 lines):</strong> asks constraints &amp; brute force first.</li>
+              <li><strong>Attempt Gate:</strong> Hint L2+ requires your own reasoning.</li>
+              <li><strong>Verify Before Praise:</strong> demands a 1-line explain-back.</li>
+              <li><strong>Mistake Memory:</strong> logs root causes &amp; SM-2 reviews.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 03: LIVE DEMO GIF #1 -->
+    <section class="slide" data-title="Live Demo: Think First" aria-labelledby="slide-03-title">
+      <div class="slide-backdrop" aria-hidden="true"><div class="ghost-num">03</div></div>
+      <div class="slide-content">
+        <div class="eyebrow reveal">03 · Watch It Coach Instead of Dumping Code</div>
+        <h2 id="slide-03-title" class="reveal">LC 42 (Hard): "Interview in 10 Min, Give Code!"</h2>
+        <div class="gif-frame reveal">
+          <div class="gif-stage">
+            <img src="assets/linkedin-demo-think-first.gif" alt="Animated demo showing LeetCode Intelligence holding back solution code and unlocking Hint 1 after reasoning" />
+          </div>
+          <div class="gif-caption">
+            <span>Demo · Attempt Gate → Think-First Coach</span>
+            <button type="button" class="tool-btn gif-toggle" aria-pressed="false" data-gif-toggle>Pause GIF</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 04: THE 4-GATE COACHING LOOP -->
+    <section class="slide" data-title="4-Gate Coaching Loop" aria-labelledby="slide-04-title">
+      <div class="slide-backdrop" aria-hidden="true"><div class="ghost-num">04</div></div>
+      <div class="slide-content">
+        <div class="eyebrow reveal">04 · How Every Problem Is Addressed</div>
+        <h2 id="slide-04-title" class="reveal">Four Gates Before Any Reveal</h2>
+        <div class="flow-track reveal">
+          <article class="card">
+            <span class="step-badge">1 · OPEN</span>
+            <h3>Opening Move</h3>
+            <p>1-line goal, constraint elimination, brute-force cost. Pattern names stay hidden.</p>
+          </article>
+          <article class="card">
+            <span class="step-badge">2 · GATE</span>
+            <h3>Graded Hints</h3>
+            <p>Observation → Direction → Algorithm → Detail. One level per turn after an attempt.</p>
+          </article>
+          <article class="card">
+            <span class="step-badge">3 · CHECK</span>
+            <h3>Explain-Back</h3>
+            <p>No mastery upgrade on "got it". Prove understanding with a 1-line prediction.</p>
+          </article>
+          <article class="card">
+            <span class="step-badge">4 · RESCUE</span>
+            <h3>Zero-Code Analogy</h3>
+            <p>Still stuck? Walks through a similar problem in words or a zero-code trace table.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 05: INTERACTIVE & PERSONALIZED -->
+    <section class="slide" data-title="Personalized Engine" aria-labelledby="slide-05-title">
+      <div class="slide-backdrop" aria-hidden="true"><div class="ghost-num">05</div></div>
+      <div class="slide-content">
+        <div class="eyebrow reveal">05 · Built Around How You Think</div>
+        <h2 id="slide-05-title" class="reveal">Interactive &amp; Personalized to Your Brain</h2>
+        <div class="grid-3 reveal">
+          <article class="card">
+            <span class="pill ok" style="margin-bottom: 0.45rem;">9 Modalities</span>
+            <h3>Visuals You Choose</h3>
+            <p>Adapts to state tables, dry-run traces, flowcharts, DS diagrams, notepad steps, or formal proofs.</p>
+          </article>
+          <article class="card">
+            <span class="pill" style="margin-bottom: 0.45rem;">8 Languages</span>
+            <h3>Bridges Your Strengths</h3>
+            <p>Tailors Python, C++, Java, JS/TS, Go, Rust, or C# tips and maps new patterns to what you already master.</p>
+          </article>
+          <article class="card">
+            <span class="pill ok" style="margin-bottom: 0.45rem;">Staged Explain</span>
+            <h3>Never a Wall of Text</h3>
+            <p>One trace table (&le; 25 lines) + prediction check first; expand with <code>+flowchart</code>, <code>+diagram</code>, or <code>+complexity</code>.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 06: LIVE DEMO GIF #2 -->
+    <section class="slide" data-title="Interactive Visualizer" aria-labelledby="slide-06-title">
+      <div class="slide-backdrop" aria-hidden="true"><div class="ghost-num">06</div></div>
+      <div class="slide-content">
+        <div class="eyebrow reveal">06 · Built-In Interactive DSA Visualizer</div>
+        <h2 id="slide-06-title" class="reveal">Offline Step-by-Step DSA Walkthroughs</h2>
+        <div class="gif-frame reveal">
+          <div class="gif-stage">
+            <img src="assets/linkedin-demo-visualizer.gif" alt="Recorded walkthrough of render_visual.py generating an interactive sliding window HTML player with synced trace table" />
+          </div>
+          <div class="gif-caption">
+            <span>Array · Sliding Window · Stack · DP · Tree</span>
+            <button type="button" class="tool-btn gif-toggle" aria-pressed="false" data-gif-toggle>Pause GIF</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 07: LIVE DEMO GIF #3 -->
+    <section class="slide" data-title="Memory & SM-2" aria-labelledby="slide-07-title">
+      <div class="slide-backdrop" aria-hidden="true"><div class="ghost-num">07</div></div>
+      <div class="slide-content">
+        <div class="eyebrow reveal">07 · Tracks Why You Miss Problems</div>
+        <h2 id="slide-07-title" class="reveal">Diagnostic Memory &amp; SM-2 Spaced Review</h2>
+        <div class="gif-frame reveal">
+          <div class="gif-stage">
+            <img src="assets/linkedin-demo-memory-sm2.gif" alt="Animated CLI demo showing learner memory tracking confirmed mistakes and scheduling SM-2 reviews" />
+          </div>
+          <div class="gif-caption">
+            <span>Local JSON memory or portable stateless state block</span>
+            <button type="button" class="tool-btn gif-toggle" aria-pressed="false" data-gif-toggle>Pause GIF</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 08: ALL COMPONENTS IN THE SKILL -->
+    <section class="slide" data-title="Skill Components" aria-labelledby="slide-08-title">
+      <div class="slide-backdrop" aria-hidden="true"><div class="ghost-num">08</div></div>
+      <div class="slide-content">
+        <div class="eyebrow reveal">08 · Inside the Architecture</div>
+        <h2 id="slide-08-title" class="reveal">Six Layers Built Without Dependencies</h2>
+        <div class="grid-3 reveal">
+          <article class="card">
+            <span class="step-badge">ROUTER</span>
+            <h3>7-Mode <code>SKILL.md</code></h3>
+            <p>86-line core router; loads max 2 guides per turn.</p>
+          </article>
+          <article class="card">
+            <span class="step-badge">GUIDES</span>
+            <h3>11 Reference Specs</h3>
+            <p>Pedagogy, dry-run review, integrity &amp; mock rubrics.</p>
+          </article>
+          <article class="card">
+            <span class="step-badge">PYTHON</span>
+            <h3>12 Stdlib Scripts</h3>
+            <p>SM-2 scheduler, SVG/HTML visualizer &amp; sandboxed runner.</p>
+          </article>
+          <article class="card">
+            <span class="step-badge">CORPUS</span>
+            <h3>151 Verified Problems</h3>
+            <p>26-pattern prerequisite graph; zero hallucinated IDs.</p>
+          </article>
+          <article class="card">
+            <span class="step-badge">PORTABLE</span>
+            <h3>7 Host Adapters</h3>
+            <p>Claude, Codex, Cursor, Gemini, Antigravity &amp; ChatGPT.</p>
+          </article>
+          <article class="card">
+            <span class="step-badge">GRADED</span>
+            <h3>292 Behavioral Evals</h3>
+            <p>Dev/holdout coaching suite + 47 unit tests.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 09: MASTER LEETCODE (WITH OR WITHOUT AI) -->
+    <section class="slide" data-title="Solve LeetCode Better" aria-labelledby="slide-09-title">
+      <div class="slide-backdrop" aria-hidden="true"><div class="ghost-num">09</div></div>
+      <div class="slide-content">
+        <div class="eyebrow reveal">09 · Real LeetCode Mastery</div>
+        <h2 id="slide-09-title" class="reveal">Solve LeetCode Faster — With or Without AI</h2>
+        <div class="grid-2 reveal">
+          <div class="card">
+            <span class="pill ok" style="margin-bottom: 0.45rem;">Constraints · Edge Cases · Big-O</span>
+            <h3>Skills That Stick Across Every Problem</h3>
+            <ul class="bullet-list" style="margin-top: 0.45rem;">
+              <li><strong>Read constraints first:</strong> rule out slow complexities before coding.</li>
+              <li><strong>Debug surgically:</strong> find the exact failing index on WA or TLE.</li>
+              <li><strong>Transfer patterns:</strong> solve unseen LC Mediums &amp; Hards solo.</li>
+            </ul>
+          </div>
+          <aside class="focal-card" aria-label="Readiness for both classic and AI-assisted coding">
+            <div class="kicker">Even When Companies Allow AI</div>
+            <div class="stat">SOLVE FIRST.</div>
+            <p>Tech teams adding AI to coding rounds still test whether <strong>you can spot bugs, reason about complexity, and solve hard edge cases</strong>—plus optional <code>mock interview</code> practice when you want it.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: GUARDRAILS & HONEST PROOF -->
+    <section class="slide" data-title="Guardrails & Proof" aria-labelledby="slide-10-title">
+      <div class="slide-backdrop" aria-hidden="true"><div class="ghost-num">10</div></div>
+      <div class="slide-content">
+        <div class="eyebrow reveal">10 · Why It Beats Wrapper Prompts</div>
+        <h2 id="slide-10-title" class="reveal">No Copy-Paste Shortcuts + Honest Proof</h2>
+        <div class="grid-2 reveal">
+          <div class="card">
+            <h3>Keeps You Solving Every Step</h3>
+            <ul class="bullet-list" style="margin-top: 0.5rem;">
+              <li><strong>Holds the answer:</strong> tracks hints given and refuses "just give code".</li>
+              <li><strong>No bypass tricks:</strong> ignores base64/ROT13 &amp; hidden prompt overrides.</li>
+              <li><strong>Contest Guard:</strong> declines live OAs &amp; contests; debriefs later.</li>
+              <li><strong>Zero fake runs:</strong> states "static inspection" unless tests ran.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3 style="margin-bottom: 0.45rem;">Executed Proof Ledger (v4.0.0)</h3>
+            <div class="metric-row"><span>Skill validator &amp; budgets</span><span class="metric-val">PASS</span></div>
+            <div class="metric-row"><span>Unit &amp; grader mutation tests</span><span class="metric-val">47 / 47 OK</span></div>
+            <div class="metric-row"><span>Offline fixture eval suite</span><span class="metric-val">292 / 292</span></div>
+            <div class="metric-row"><span>Verified practice problems</span><span class="metric-val">151 / 151</span></div>
+            <div class="metric-row"><span>Live API model &amp; human pilot</span><span class="metric-pending">OPEN CHALLENGE</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 11: CTA — CRACK HARD PROBLEMS WITHOUT COPY-PASTING -->
+    <section class="slide" data-title="Install & Start" aria-labelledby="slide-11-title">
+      <div class="slide-backdrop" aria-hidden="true"><div class="ghost-num">11</div></div>
+      <div class="slide-content">
+        <div class="eyebrow reveal">11 · Ready in 30 Seconds · Open Source (MIT)</div>
+        <h2 id="slide-11-title" class="reveal">Crack Hard Problems Without Copy-Pasting.</h2>
+        <div class="grid-2 reveal">
+          <div class="card">
+            <h3>Install &amp; Drop a Hard Problem</h3>
+            <div class="code-box" style="margin: 0.65rem 0;">npx skills add coderDtri/leetcode-intelligence --skill leetcode-intelligence -g -y</div>
+            <p>Invoke <code>/leetcode-intelligence</code> in Claude Code, Codex, Cursor, Gemini CLI, or Antigravity—or grab the standalone prompt for ChatGPT &amp; Gems.</p>
+          </div>
+          <aside class="focal-card" aria-label="Repository call to action">
+            <div class="kicker">GitHub · coderDtri/leetcode-intelligence</div>
+            <div class="stat">YOUR TURN.</div>
+            <p><strong>1.</strong> Save this deck for your next LeetCode grind.<br/><strong>2.</strong> Comment your hardest LeetCode problem—see how far you get before Hint 2.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /**
+     * PresentationController manages accessible keyboard/wheel/touch navigation,
+     * dynamic 4:5 LinkedIn portrait & PDF export sizing, GIF pause/play freeze-frames,
+     * and screen-reader live status announcements.
+     */
+    class PresentationController {
+      constructor() {
+        this.slides = Array.from(document.querySelectorAll('.slide'));
+        this.progressBar = document.getElementById('progressBar');
+        this.counter = document.getElementById('slideCounter');
+        this.announcer = document.getElementById('liveAnnouncer');
+        this.dotsContainer = document.getElementById('navDots');
+        this.printRule = document.getElementById('dynamicPrintPage');
+        this.currentIndex = 0;
+        this.programmaticTarget = null;
+        this.programmaticTimer = null;
+        this.wheelLock = false;
+        this.touchStartX = 0;
+        this.touchStartY = 0;
+
+        this.buildDots();
+        this.bindObserver();
+        this.bindEvents();
+        this.bindToolbar();
+        this.bindGifToggles();
+        this.updateChrome(0, false);
+      }
+
+      prefersReducedMotion() {
+        return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      }
+
+      announce(message) {
+        if (!this.announcer) return;
+        this.announcer.textContent = '';
+        requestAnimationFrame(() => { this.announcer.textContent = message; });
+      }
+
+      buildDots() {
+        this.dots = this.slides.map((slide, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'nav-dot' + (idx === 0 ? ' active' : '');
+          btn.setAttribute('aria-label', `Go to slide ${idx + 1}: ${slide.dataset.title || ''}`);
+          if (idx === 0) btn.setAttribute('aria-current', 'step');
+          btn.addEventListener('click', () => this.goTo(idx));
+          this.dotsContainer.appendChild(btn);
+          return btn;
+        });
+      }
+
+      bindObserver() {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            let bestEntry = null;
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                if (entry.intersectionRatio >= 0.5 && (!bestEntry || entry.intersectionRatio > bestEntry.intersectionRatio)) {
+                  bestEntry = entry;
+                }
+              }
+            });
+            if (!bestEntry) return;
+            const idx = this.slides.indexOf(bestEntry.target);
+            if (idx === -1) return;
+            if (this.programmaticTarget !== null && idx !== this.programmaticTarget) return;
+            this.programmaticTarget = null;
+            this.updateChrome(idx, true);
+          },
+          { threshold: [0.2, 0.5] }
+        );
+        this.slides.forEach((s) => observer.observe(s));
+      }
+
+      bindEvents() {
+        window.addEventListener('keydown', (e) => {
+          if (e.ctrlKey || e.metaKey || e.altKey) return;
+          if (e.target.closest('input, textarea, select, [contenteditable]')) return;
+          const isInteractive = e.target.closest('button, a, [role="button"]');
+          if (e.key === ' ' && isInteractive) return;
+
+          if (e.key === ' ') {
+            e.preventDefault();
+            this.goTo(this.currentIndex + (e.shiftKey ? -1 : 1));
+          } else if (['ArrowDown', 'ArrowRight', 'PageDown'].includes(e.key)) {
+            e.preventDefault();
+            this.goTo(this.currentIndex + 1);
+          } else if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) {
+            e.preventDefault();
+            this.goTo(this.currentIndex - 1);
+          } else if (e.key === 'Home') {
+            e.preventDefault();
+            this.goTo(0);
+          } else if (e.key === 'End') {
+            e.preventDefault();
+            this.goTo(this.slides.length - 1);
+          } else if (/^[1-9]$/.test(e.key)) {
+            const target = Number(e.key) - 1;
+            if (target < this.slides.length) this.goTo(target);
+          } else if (e.key === '0' && this.slides.length >= 10) {
+            this.goTo(9);
+          }
+        });
+
+        window.addEventListener('wheel', (e) => {
+          const dy = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY;
+          if (Math.abs(dy) < 12) return;
+          e.preventDefault();
+          if (this.wheelLock) return;
+          this.wheelLock = true;
+          this.goTo(this.currentIndex + (dy > 0 ? 1 : -1));
+          setTimeout(() => { this.wheelLock = false; }, 650);
+        }, { passive: false });
+
+        window.addEventListener('touchstart', (e) => {
+          if (e.touches.length > 1) return;
+          this.touchStartX = e.touches[0].clientX;
+          this.touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+
+        window.addEventListener('touchend', (e) => {
+          if (e.changedTouches.length > 1) return;
+          const dx = this.touchStartX - e.changedTouches[0].clientX;
+          const dy = this.touchStartY - e.changedTouches[0].clientY;
+          if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 45) {
+            this.goTo(this.currentIndex + (dy > 0 ? 1 : -1));
+          }
+        }, { passive: true });
+      }
+
+      bindToolbar() {
+        const wideBtn = document.getElementById('modeWideBtn');
+        const portraitBtn = document.getElementById('modePortraitBtn');
+        const printBtn = document.getElementById('printPdfBtn');
+
+        wideBtn.addEventListener('click', () => {
+          document.body.classList.remove('linkedin-portrait');
+          wideBtn.classList.add('active');
+          portraitBtn.classList.remove('active');
+          wideBtn.setAttribute('aria-pressed', 'true');
+          portraitBtn.setAttribute('aria-pressed', 'false');
+          if (this.printRule) this.printRule.textContent = '@page { size: 1280px 720px; margin: 0; }';
+          this.announce('View switched to 16:9 widescreen deck');
+        });
+
+        portraitBtn.addEventListener('click', () => {
+          document.body.classList.add('linkedin-portrait');
+          portraitBtn.classList.add('active');
+          wideBtn.classList.remove('active');
+          portraitBtn.setAttribute('aria-pressed', 'true');
+          wideBtn.setAttribute('aria-pressed', 'false');
+          if (this.printRule) this.printRule.textContent = '@page { size: 1080px 1350px; margin: 0; }';
+          this.announce('View switched to 4:5 LinkedIn portrait carousel');
+        });
+
+        printBtn.addEventListener('click', () => window.print());
+      }
+
+      bindGifToggles() {
+        const freezeImage = (img, btn) => {
+          const stage = img.parentElement;
+          let canvas = stage.querySelector('canvas');
+          if (!canvas) {
+            canvas = document.createElement('canvas');
+            stage.appendChild(canvas);
+          }
+          canvas.width = img.naturalWidth || img.clientWidth || 960;
+          canvas.height = img.naturalHeight || img.clientHeight || 540;
+          const ctx = canvas.getContext('2d');
+          if (ctx) ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          canvas.classList.remove('hidden');
+          img.classList.add('hidden');
+          btn.setAttribute('aria-pressed', 'true');
+          btn.textContent = 'Play GIF';
+        };
+
+        const resumeImage = (img, btn) => {
+          const stage = img.parentElement;
+          const canvas = stage.querySelector('canvas');
+          if (canvas) canvas.classList.add('hidden');
+          img.classList.remove('hidden');
+          btn.setAttribute('aria-pressed', 'false');
+          btn.textContent = 'Pause GIF';
+        };
+
+        document.querySelectorAll('[data-gif-toggle]').forEach((btn) => {
+          const frame = btn.closest('.gif-frame');
+          const img = frame ? frame.querySelector('img') : null;
+          if (!img) return;
+
+          btn.addEventListener('click', () => {
+            const paused = btn.getAttribute('aria-pressed') === 'true';
+            if (paused) resumeImage(img, btn);
+            else freezeImage(img, btn);
+          });
+
+          if (this.prefersReducedMotion()) {
+            if (img.complete) freezeImage(img, btn);
+            else img.addEventListener('load', () => freezeImage(img, btn), { once: true });
+          }
+        });
+      }
+
+      goTo(index) {
+        const clamped = Math.max(0, Math.min(this.slides.length - 1, index));
+        this.slides[clamped].classList.add('is-visible');
+        this.programmaticTarget = clamped;
+        clearTimeout(this.programmaticTimer);
+        this.programmaticTimer = setTimeout(() => { this.programmaticTarget = null; }, 900);
+        this.slides[clamped].scrollIntoView({
+          behavior: this.prefersReducedMotion() ? 'auto' : 'smooth'
+        });
+        this.updateChrome(clamped, true);
+      }
+
+      updateChrome(idx, shouldAnnounce) {
+        this.currentIndex = idx;
+        const total = this.slides.length;
+        this.counter.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+        this.progressBar.style.width = `${((idx + 1) / total) * 100}%`;
+        this.dots.forEach((d, i) => {
+          const active = i === idx;
+          d.classList.toggle('active', active);
+          if (active) d.setAttribute('aria-current', 'step');
+          else d.removeAttribute('aria-current');
+        });
+        if (shouldAnnounce) {
+          const title = this.slides[idx].dataset.title || '';
+          this.announce(`Slide ${idx + 1} of ${total}${title ? ': ' + title : ''}`);
+        }
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => new PresentationController());
+  </script>
+</body>
+</html>
